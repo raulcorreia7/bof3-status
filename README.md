@@ -72,8 +72,18 @@ Report fields and status rules: [docs/site.md](docs/site.md#data-file).
 newest report: the `report.json` asset of the [`progress` release](https://github.com/raulcorreia7/bof3-status/releases/tag/progress)
 when it exists, else the committed `data/report.json`.
 
-To publish fresh progress, with bof3-decomp checked out as `decomp/` beside this folder in the
-[bof3 workspace](https://github.com/raulcorreia7/bof3):
+To publish fresh progress, from the [bof3 workspace](https://github.com/raulcorreia7/bof3):
+
+```sh
+sh tools/publish.sh .worktrees/status-publish
+```
+
+The script builds decomp `main` in a checkout with the disc and the matching tools, uploads its
+`build/report.json` to the `progress` release and dispatches this deploy. It exits without a build
+when the released report already names `main`; `--force` publishes again. It needs `gh`, `meson`,
+Python, `objdiff-cli` and a clean worktree.
+
+Without the script, with bof3-decomp checked out as `decomp/` beside this folder:
 
 ```sh
 (cd ../decomp && meson compile -C build/meson report)
