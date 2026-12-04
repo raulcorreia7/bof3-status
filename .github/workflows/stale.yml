@@ -27,19 +27,21 @@ jobs:
           set -eu
           work=$(mktemp -d)
           trap 'rm -rf "$work"' EXIT
-          published=
           commit=
+          published=
           if gh release download progress -R "$GITHUB_REPOSITORY" -p report.json -O "$work/report.json" 2>/dev/null; then
-            published=$(jq -r '.source.published // empty' "$work/report.json")
-            commit=$(jq -r '.source.commit // empty' "$work/report.json")
+            commit=$(jq -r '.provenance.commit // empty' "$work/report.json")
+            published=$(gh release view progress -R "$GITHUB_REPOSITORY" --json assets \
+              --jq '.assets[] | select(.name == "report.json") | .updatedAt' | head -1)
           fi
           main=$(gh api repos/raulcorreia7/bof3-decomp/commits/main --jq .sha)
           hours=999999
           if [ -n "$published" ]; then
             hours=$(( ($(date -u +%s) - $(date -u -d "$published" +%s)) / 3600 ))
           fi
+          # The report stamps a short commit: it names main when that is a prefix of main's sha.
           stale=false
-          if [ "$commit" != "$main" ] && [ "$hours" -ge 24 ]; then stale=true; fi
+          if [ "${main#"$commit"}" = "$main" ] && [ "$hours" -ge 24 ]; then stale=true; fi
           echo "report ${commit:-none}, main $main, ${hours}h old, stale=$stale"
           title="The progress report is stale"
           open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "$title in:title" \
@@ -47,10 +49,10 @@ jobs:
           body=$(printf '%s\n' \
             "The page shows commit \`${commit:-none}\`, published ${published:-never}; bof3-decomp \`main\` is at \`$main\`." \
             "" \
-            "Publishing needs a passing byte check on decomp main: read \`state/verify-main.log\` and the end of \`build/report.log\` in the verify-main worktree. To publish the current main once the report builds:" \
+            "Publishing needs a passing byte check on decomp main. From the bof3 workspace, with a clean disc worktree:" \
             "" \
             '```sh' \
-            'FORCE=1 sh pipeline/status-publish.sh ~/projects/bof3/.worktrees/verify-main' \
+            'sh tools/publish.sh .worktrees/status-publish' \
             '```' \
             "" \
             "This issue closes itself when the released report matches decomp main.")
