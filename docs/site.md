@@ -20,30 +20,14 @@ The home page shows a treemap of game parts or images beside one PsyQ SDK group,
 
 ## Add or change things
 
-| Task                              | Edit                                                                                                                                                                                                           |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Add, remove or reorder a section  | `NAV` and `Sections` in `src/views/App.tsx`; reuse a view with a new selector.                                                                                                                                 |
-| Add a view                        | A data shape in `src/viewtypes.ts`, a component in `src/views/`, its use in `Sections`.                                                                                                                        |
-| Add a status                      | A row in `STATUS_TABLE` (`src/model/status.ts`), its label in `STATUS_LABEL` (`src/strings.ts`), its colors in `src/theme/tokens.ts`.                                                                          |
-| Add or reshape a part of the game | `GROUP_RULES` in `src/model/groups.ts` (id pattern to group; `tiles` for a tile grid), its place in `PAGE_ORDER`, its heading and note in `GROUP_LABEL` and `GROUP_NOTE`. A target no rule matches is `other`. |
-| Change wording                    | `src/strings.ts`, one name per thing.                                                                                                                                                                          |
-| Change the data shape             | `src/model/schema.ts` and `src/model/report.ts`, then publish a matching `data/report.json`.                                                                                                                   |
+- Add, remove or reorder a section: `NAV` and `Sections` in `src/views/App.tsx`; reuse a view with a new selector.
+- Add a view: A data shape in `src/viewtypes.ts`, a component in `src/views/`, its use in `Sections`.
+- Add a status: A row in `STATUS_TABLE` (`src/model/status.ts`), its label in `STATUS_LABEL` (`src/strings.ts`), its colors in `src/theme/tokens.ts`.
+- Add or reshape a part of the game: `GROUP_RULES` in `src/model/groups.ts` (id pattern to group; `tiles` for a tile grid), its place in `PAGE_ORDER`, its heading and note in `GROUP_LABEL` and `GROUP_NOTE`. A target no rule matches is `other`.
+- Change wording: `src/strings.ts`, one name per thing.
+- Change the data shape: `src/model/schema.ts` and `src/model/report.ts`, then publish a matching `data/report.json`.
 
 Links: `#fn/exe%2Fslus_004_22%2Ffunc_80164028` (a source file open on the home page), `#image/emi%2Fworld00%2Farea037%2F13` (`?fn=` opens a file beside it), `#part/battle`, `#map` (a home section). Old `#target/...` and `#group/...` links redirect. The function list takes `q`, `st`, `part`, `image`, `sort` and `dir`.
-
-## File layout
-
-| Path                                                     | Role                                                                          |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `data/report.json`                                       | The published report. Vite serves it in dev and copies it into `site/`.       |
-| `src/model/`                                             | Schema, adapter, status table, parts of the game, route, search.              |
-| `src/types.ts`                                           | The input type (from the schema) and the model.                               |
-| `src/selectors.ts`, `src/inspect.ts`, `src/viewtypes.ts` | Pure selectors and the data shapes they return.                               |
-| `src/state.ts`, `src/views/`, `src/strings.ts`           | Route store and theme, Solid views, all copy.                                 |
-| `src/charts/`, `src/snapshot/`                           | ECharts option builders; the `progress.svg` poster, tile map and `badge.svg`. |
-| `src/theme/`, `src/styles/app.css`                       | Color tokens and the Tailwind entry.                                          |
-| `render/snapshot.ts`                                     | Writes `progress.svg`, `progress.png` and `badge.svg` into `site/`.           |
-| `test/`                                                  | `node:test`: model totals from `data/report.json`.                            |
 
 ## Data file
 
@@ -51,14 +35,12 @@ Links: `#fn/exe%2Fslus_004_22%2Ffunc_80164028` (a source file open on the home p
 
 The image comes from the unit name: `exe/<name>` for the main executables, `emi/<family>/<archive>/<slot>` for overlays. Images with no units do not appear. Treemaps show SDK units as one neutral "PsyQ SDK (linked)" group per executable, by library, outside every progress figure.
 
-| Function                                         | Status                                                                                          |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| game, fuzzy 100                                  | `pure` (rebuilt in C)                                                                           |
-| game, fuzzy above 0 but below 100                | `nonmatching` (draft in C)                                                                      |
-| game, no fuzzy match                             | `open` (not started: original assembly, also a C file that only includes it with `INCLUDE_ASM`) |
-| sdk, `linkage` is `object`                       | `object` (linked from a PsyQ object)                                                            |
-| sdk, `linkage` is `split-assembly` or `assembly` | `assembly` (SDK, split assembly; matched when its fuzzy match is 100)                           |
-| hand-asm, fuzzy 100                              | `asm`                                                                                           |
-| hand-asm, otherwise                              | `assembly`                                                                                      |
+- game, fuzzy 100: `pure` (rebuilt in C)
+- game, fuzzy above 0 but below 100: `nonmatching` (draft in C)
+- game, no fuzzy match: `open` (not started: original assembly, also a C file that only includes it with `INCLUDE_ASM`)
+- sdk, `linkage` is `object`: `object` (linked from a PsyQ object)
+- sdk, `linkage` is `split-assembly` or `assembly`: `assembly` (SDK, split assembly; matched when its fuzzy match is 100)
+- hand-asm, fuzzy 100: `asm`
+- hand-asm, otherwise: `assembly`
 
 A function is matched only at `fuzzy_match_percent` 100; a complete unit can still hold a function below 100. The adapter counts functions, matched functions and both byte totals from `units[].functions`, so the headline, images, parts and treemap agree with the category measures (`total_functions`, `matched_functions`, `total_code`, `matched_code`).
