@@ -4,8 +4,11 @@ export const number = (value: number): string => grouped.format(value);
 export const plural = (count: number, one: string, many = `${one}s`): string =>
   `${number(count)} ${count === 1 ? one : many}`;
 export const share = (done: number, total: number): number => (total ? (100 * done) / total : 0);
-export const percent = (done: number, total: number, digits = 2): string =>
-  share(done, total).toFixed(digits);
+// Truncated, never rounded up: a share below 100 never reads as 100.
+export const percent = (done: number, total: number, digits = 3): string => {
+  const scale = 10 ** digits;
+  return (total ? Math.floor((100 * scale * done) / total) / scale : 0).toFixed(digits);
+};
 export const hex = (value: number): string =>
   `0x${value.toString(16).toUpperCase().padStart(8, "0")}`;
 // Sizes in binary units (1 KB = 1,024 bytes), the way PlayStation memory and disc sizes are quoted.

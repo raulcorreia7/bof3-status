@@ -30,7 +30,7 @@ export const statusKey = (code: Code): GamePage["key"] =>
     sub: plural(count, "function"),
   }));
 
-const share = (done: number, total: number, digits = 1) => `${percent(done, total, digits)}%`;
+const share = (done: number, total: number, digits = 3) => `${percent(done, total, digits)}%`;
 
 export function overviewCards({ model }: Ctx): Views["cards"] {
   const game = model.code;
@@ -136,7 +136,7 @@ export function domains({ model }: Ctx): Views["domains"] {
         key: group.key,
         title: { label: group.label, to: gameMapRoute({ type: "part", key: group.key }) },
         note: group.note,
-        percent: `${percent(group.code.exact, group.code.functions, 1)}%`,
+        percent: `${percent(group.code.exact, group.code.functions, 3)}%`,
         line,
         meter: codeMeter(group.code, `${group.label}: ${line}`),
         tiles: group.tiles,
@@ -178,7 +178,7 @@ export function gamePage({ model, route, tokens }: Ctx): GamePage | null {
     const sdk = targets.flatMap((target) => target.functions.filter((fn) => fn.type === "sdk"));
     return {
       found: true,
-      percent: `${percent(code.exactBytes, code.bytes, 1)}%`,
+      percent: `${percent(code.exactBytes, code.bytes, 3)}%`,
       line,
       meter: codeMeter(code, line, "bytes"),
       key: [

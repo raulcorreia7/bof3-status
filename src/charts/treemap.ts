@@ -271,7 +271,7 @@ function imageOverview(
   const children: MapNode[] = targets.filter((target) => target.code.bytes > 0).map((target) => {
     const { code } = target;
     const shown = target.name.replace(/\.EMI\b/i, "");
-    const rebuilt = percent(code.exactBytes, code.bytes, 1);
+    const rebuilt = percent(code.exactBytes, code.bytes, 3);
     const fill = blend(tokens.status.open, tokens.status.pure, code.exactBytes / code.bytes);
     return {
       id: `image:${target.id}`,
