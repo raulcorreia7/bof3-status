@@ -6,7 +6,7 @@ import { FONT } from "./svg.ts";
 
 export function badge(model: Model): string {
   const game = model.code;
-  const value = `${percent(game.exact, game.functions, 1)}%`;
+  const value = `${percent(game.exact, game.functions, 3)}%`;
   const key = POSTER.badge;
   const [kw, vw] = [textWidth(key, 11) + 14, textWidth(value, 11) + 14];
   const high = share(game.exact, game.functions);

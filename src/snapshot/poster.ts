@@ -25,13 +25,13 @@ function cards(model: Model, y: number): Drawn {
   const game = model.code;
   const items: [string, string, string, string][] = [
     [
-      `${percent(game.exact, game.functions, 1)}%`,
+      `${percent(game.exact, game.functions, 3)}%`,
       SUMMARY.gameFunctions,
       SUMMARY.of(game.exact, game.functions),
       C.status.pure,
     ],
     [
-      `${percent(game.exactBytes, game.bytes, 1)}%`,
+      `${percent(game.exactBytes, game.bytes, 3)}%`,
       SUMMARY.gameBytes,
       SUMMARY.ofBytes(game.exactBytes, game.bytes),
       C.status.pure,
@@ -89,7 +89,7 @@ function domainPanel(model: Model, x: number, y: number, width: number): Drawn {
   let top = y + 44;
   for (const group of model.groups.filter((g) => g.code.functions)) {
     const images = group.targets.filter((target) => target.code.functions);
-    const share = `${percent(group.code.exact, group.code.functions, 1)}%`;
+    const share = `${percent(group.code.exact, group.code.functions, 3)}%`;
     svg += text(x, top, group.label, 17, C.ink, { weight: "bold" });
     const after = x + textWidth(group.label, 17) * 1.06 + 12;
     svg += text(after, top, share, 17, C.status.pure, { weight: "bold" });
