@@ -15,7 +15,7 @@ over the decompilation's objdiff report. Read [README.md](README.md), then [docs
 
 ## Commits
 
-`type(scope): subject`, imperative and lowercase. No AI attribution, amends or force-pushes.
+No amends or force-pushes. CI rejects a pull request title or body that breaks the [template](.github/PULL_REQUEST_TEMPLATE.md) or names a tool.
 
 ## Index
 
