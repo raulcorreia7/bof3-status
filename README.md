@@ -31,14 +31,25 @@ From the [bof3 workspace](https://github.com/raulcorreia7/bof3#choose-a-goal), r
 ```sh
 git clone https://github.com/raulcorreia7/bof3-status.git
 cd bof3-status
-npm ci
+make setup
 ```
 
-## Build
+## Commands
 
-```sh
-npm run build    # site/ and the pictures
-```
+`make help` lists them; each runs the `npm run` script of the same purpose.
+
+| Command          | Does                                                        |
+| ---------------- | ----------------------------------------------------------- |
+| `make help`      | List the targets (default).                                 |
+| `make setup`     | Install the locked npm dependencies.                        |
+| `make doctor`    | List the host tools the targets need and which are missing. |
+| `make build`     | Build the site and the pictures into `site/`.               |
+| `make test`      | Run the unit tests.                                         |
+| `make format`    | Format with dprint; `CHECK=1` only verifies.                |
+| `make lint`      | Type-check with tsc.                                        |
+| `make check`     | The full gate: dprint, tsc, licenses, build and tests.      |
+| `make clean`     | Remove the built site and the Vite cache.                   |
+| `make distclean` | Also remove `node_modules`.                                 |
 
 ## Run
 
@@ -47,12 +58,6 @@ npm run dev   # dev server on `data/report.json`
 ```
 
 The site links `report.json` and `progress.png` and serves `progress.svg` and `badge.svg`.
-
-## Check
-
-```sh
-npm run check    # dprint, tsc, license gate, build, tests
-```
 
 `npm run` lists the scripts. Reviewed license exceptions live in `licenses.json`.
 
