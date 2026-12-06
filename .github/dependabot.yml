@@ -14,3 +14,7 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+    ignore:
+      # vite-plugin-solid 2.x needs solid-js 1.x.
+      - dependency-name: solid-js
+        update-types: ["version-update:semver-major"]
