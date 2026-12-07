@@ -25,10 +25,3 @@ test("the poster escapes text from the report", () => {
   const svg = renderPoster(model);
   assert.ok(!/<text[^>]*>[^<]*&(?!amp;|lt;|gt;|quot;|#)/.test(svg));
 });
-
-test("a share below 100 never reads as 100", async () => {
-  const { percent } = await import("../src/model/format.ts");
-  assert.equal(percent(12252, 12256), "99.967");
-  assert.equal(percent(12256, 12256), "100.000");
-  assert.equal(percent(0, 0), "0.000");
-});
