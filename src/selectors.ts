@@ -120,7 +120,6 @@ const gameMapRoute = (
 });
 
 export function domains({ model }: Ctx): Views["domains"] {
-  const { code } = model;
   const groups = model.groups
     .filter((group) => group.code.functions)
     .map((group) => {

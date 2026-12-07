@@ -3,7 +3,7 @@ import { ASSEMBLY_LIBRARY } from "../model/report.ts";
 import { STATUS } from "../model/status.ts";
 import { SDK } from "../strings.ts";
 import type { Tokens } from "../theme/tokens.ts";
-import type { Fn, Group, Model, Target } from "../types.ts";
+import type { Fn, Model, Target } from "../types.ts";
 import type { ChartOption } from "./register.ts";
 
 const MIN_WEIGHT = 1;
@@ -164,24 +164,6 @@ export function gameImageTree(target: Target, tokens: Tokens, withSdk = false): 
       number(target.code.functions)
     } rebuilt in C`,
     children,
-  };
-}
-
-export function gamePartTree(group: Group, tokens: Tokens): MapNode {
-  const images = group.targets.map((target) => gameImageTree(target, tokens)).filter((image) =>
-    image.children?.length
-  );
-  for (const target of group.targets) {
-    const sdk = sdkGroupTree(target, tokens, true);
-    if (sdk) images.push(sdk);
-  }
-  return {
-    id: `part:${group.key}`,
-    name: group.label,
-    value: images.reduce((sum, image) => sum + image.value, 0),
-    ref: { type: "part", id: group.key },
-    tip: "",
-    children: images,
   };
 }
 
