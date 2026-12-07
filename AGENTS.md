@@ -11,7 +11,7 @@ over the decompilation's objdiff report. Read [README.md](README.md), then [docs
 - Do not add game data.
 - Format with dprint.
 - Add only dependencies whose license `npm run licenses` allows.
-- Run `npm run check` before committing.
+- Run `make check` (or `npm run check`) before committing.
 
 ## Commits
 

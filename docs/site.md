@@ -27,7 +27,7 @@ The home page shows a treemap of game parts or images beside one PsyQ SDK group,
 - Change wording: `src/strings.ts`, one name per thing.
 - Change the data shape: `src/model/schema.ts` and `src/model/report.ts`, then publish a matching `data/report.json`.
 
-Links: `#fn/exe%2Fslus_004_22%2Ffunc_80164028` (a source file open on the home page), `#image/emi%2Fworld00%2Farea037%2F13` (`?fn=` opens a file beside it), `#part/battle`, `#map` (a home section). Old `#target/...` and `#group/...` links redirect. The function list takes `q`, `st`, `part`, `image`, `sort` and `dir`.
+Links: `#fn/exe%2Fslus_004_22%2Flz77_decode_begin` (a source file open on the home page), `#image/emi%2Fworld00%2Farea037%2F13` (`?fn=` opens a file beside it), `#part/battle`, `#map` (a home section). Old `#target/...` and `#group/...` links redirect. The function list takes `q`, `st`, `part`, `image`, `sort` and `dir`.
 
 ## Data file
 
