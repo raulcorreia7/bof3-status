@@ -62,9 +62,9 @@ To publish fresh progress, from the [bof3 workspace](https://github.com/raulcorr
 make publish
 ```
 
-The target builds decomp `main` in a checkout with the disc and the matching tools, uploads its
+The target builds the checked-out decomp with the disc and the matching tools, uploads its
 `build/report.json` to the `progress` release and dispatches this deploy. It needs `gh`, `meson`,
-Python, `objdiff-cli` and a clean worktree.
+Python and `objdiff-cli` (no clean worktree is required).
 
 Commit `data/report.json` (`npm run report`) when the data shape changes, so pull requests test it.
 
