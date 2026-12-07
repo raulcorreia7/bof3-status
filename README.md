@@ -19,7 +19,7 @@ No game data is included. This is a fan project, not affiliated with or endorsed
 | Tool                                               | Version              | Install                                        |
 | -------------------------------------------------- | -------------------- | ---------------------------------------------- |
 | Git                                                | any                  | Your package manager                           |
-| [Node.js](https://nodejs.org/en/download) with npm | 24 (`.node-version`) | The official installer or your package manager |
+| [Node.js](https://nodejs.org/en/download) with npm | 26 (`.node-version`) | The official installer or your package manager |
 
 No game data or disc is needed.
 

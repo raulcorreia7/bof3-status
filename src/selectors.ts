@@ -238,10 +238,11 @@ export function gamePage({ model, route, tokens }: Ctx): GamePage | null {
         [target],
       ),
       title: target.name,
-      crumbs: [home, {
-        label: target.groupLabel,
-        to: { view: { type: "part", key: target.group } },
-      }, { label: target.name, to: {} }],
+      crumbs: [
+        home,
+        { label: target.groupLabel, to: { view: { type: "part", key: target.group } } },
+        { label: target.name, to: {} },
+      ],
       note: "",
       tree: gameImageTree(target, tokens, true),
       inPart: false,
