@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { HOME, parseHash, SECTION_IDS, sectionHash, sectionOfHash } from "../src/model/route.ts";
+import { HOME, sectionHash } from "../src/model/route.ts";
 
 test("a section hash carries the search parameters", () => {
   const route = { ...HOME, q: "cure", sort: "size" as const, dir: "desc" as const };

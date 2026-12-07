@@ -1,14 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { inspector } from "../src/inspect.ts";
-import { modelFromReport } from "../src/model/report.ts";
-import { formatHash, HOME, parseHash } from "../src/model/route.ts";
-import { DARK } from "../src/theme/tokens.ts";
-
-const file = JSON.parse(readFileSync(new URL("../data/report.json", import.meta.url), "utf8"));
-const model = modelFromReport(file);
-const ctx = (route: typeof HOME) => ({ model, route, tokens: DARK, limit: 200 });
+import { formatHash, parseHash } from "../src/model/route.ts";
 
 test("the selected function survives the URL", () => {
   const hash =

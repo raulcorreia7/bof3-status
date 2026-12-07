@@ -1,4 +1,4 @@
-import { escapeText, percent, round } from "../model/format.ts";
+import { escapeText, percent } from "../model/format.ts";
 import { codeCounts, STATUS, STATUSES } from "../model/status.ts";
 import { textWidth } from "../model/text.ts";
 import { MAP, POSTER, SDK, SUMMARY } from "../strings.ts";

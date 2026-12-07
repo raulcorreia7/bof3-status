@@ -1,5 +1,5 @@
 import { STATUS_LABEL } from "../strings.ts";
-import type { Code, Fn, Status, Tier } from "../types.ts";
+import type { Code, Fn, Status } from "../types.ts";
 
 interface StatusRow {
   key: Status;
@@ -33,9 +33,6 @@ export const STATUS = Object.fromEntries(STATUS_TABLE.map((entry) => [entry.key,
   StatusRow
 >;
 export const STATUSES: readonly Status[] = STATUS_TABLE.map((entry) => entry.key);
-export const TIERS: readonly Tier[] = ["object", "assembly"];
-
-export const isStatus = (value: string): value is Status => Object.hasOwn(STATUS, value);
 const nonzero = (pairs: [Status, number][]): [Status, number][] => pairs.filter(([, n]) => n);
 
 export const codeCounts = (code: Code): [Status, number][] =>
