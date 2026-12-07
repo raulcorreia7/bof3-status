@@ -59,12 +59,11 @@ when it exists, else the committed `data/report.json`.
 To publish fresh progress, from the [bof3 workspace](https://github.com/raulcorreia7/bof3):
 
 ```sh
-sh tools/publish.sh
+make publish
 ```
 
-The script builds decomp `main` in a checkout with the disc and the matching tools, uploads its
-`build/report.json` to the `progress` release and dispatches this deploy. It exits without a build
-when the released report already names `main`; `--force` publishes again. It needs `gh`, `meson`,
+The target builds decomp `main` in a checkout with the disc and the matching tools, uploads its
+`build/report.json` to the `progress` release and dispatches this deploy. It needs `gh`, `meson`,
 Python, `objdiff-cli` and a clean worktree.
 
 Commit `data/report.json` (`npm run report`) when the data shape changes, so pull requests test it.
