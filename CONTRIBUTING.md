@@ -3,10 +3,7 @@
 Issues and pull requests are welcome under the [code of conduct](CODE_OF_CONDUCT.md). Ask questions in
 [Discussions](https://github.com/raulcorreia7/bof3-status/discussions).
 
-## Set up
-
-Install the tools in the README [requirements](README.md#requirements), then follow
-[set up](README.md#set-up) and [run](README.md#run).
+Set up as in the README ([requirements](README.md#requirements), [set up](README.md#set-up)).
 
 ## What to change
 

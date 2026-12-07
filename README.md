@@ -21,8 +21,6 @@ No game data is included. This is a fan project, not affiliated with or endorsed
 | Git                                                | any                  | Your package manager                           |
 | [Node.js](https://nodejs.org/en/download) with npm | 26 (`.node-version`) | The official installer or your package manager |
 
-No game data or disc is needed.
-
 ## Set up
 
 From the [bof3 workspace](https://github.com/raulcorreia7/bof3#choose-a-goal), run
@@ -36,20 +34,7 @@ make setup
 
 ## Commands
 
-`make help` lists them; each runs the `npm run` script of the same purpose.
-
-| Command          | Does                                                        |
-| ---------------- | ----------------------------------------------------------- |
-| `make help`      | List the targets (default).                                 |
-| `make setup`     | Install the locked npm dependencies.                        |
-| `make doctor`    | List the host tools the targets need and which are missing. |
-| `make build`     | Build the site and the pictures into `site/`.               |
-| `make test`      | Run the unit tests.                                         |
-| `make format`    | Format with dprint; `CHECK=1` only verifies.                |
-| `make lint`      | Type-check with tsc.                                        |
-| `make check`     | The full gate: dprint, tsc, licenses, build and tests.      |
-| `make clean`     | Remove the built site and the Vite cache.                   |
-| `make distclean` | Also remove `node_modules`.                                 |
+`make help` lists them; each runs the `npm run` script of the same purpose. `make check` is the full gate.
 
 ## Run
 
@@ -87,14 +72,6 @@ The script builds decomp `main` in a checkout with the disc and the matching too
 `build/report.json` to the `progress` release and dispatches this deploy. It exits without a build
 when the released report already names `main`; `--force` publishes again. It needs `gh`, `meson`,
 Python, `objdiff-cli` and a clean worktree.
-
-Without the script, with bof3-decomp checked out as `decomp/` beside this folder:
-
-```sh
-(cd ../decomp && meson compile -C build/meson report)
-gh release upload progress ../decomp/build/report.json --clobber
-gh workflow run deploy.yml
-```
 
 Commit `data/report.json` (`npm run report`) when the data shape changes, so pull requests test it.
 
