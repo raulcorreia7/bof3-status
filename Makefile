@@ -43,7 +43,7 @@ check: node_modules/.package-lock.json ## The full gate: dprint, tsc, licenses, 
 	npm run check
 
 clean: ## Remove the built site and the Vite cache.
-	rm -rf site .vite
+	rm -rf site node_modules/.vite
 
 distclean: clean ## Also remove node_modules.
 	rm -rf node_modules
