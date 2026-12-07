@@ -36,16 +36,18 @@ export const STATUSES: readonly Status[] = STATUS_TABLE.map((entry) => entry.key
 const nonzero = (pairs: [Status, number][]): [Status, number][] => pairs.filter(([, n]) => n);
 
 export const codeCounts = (code: Code): [Status, number][] =>
-  nonzero([["pure", code.exact], ["nonmatching", code.draft], [
-    "open",
-    code.functions - code.exact - code.draft,
-  ]]);
+  nonzero([
+    ["pure", code.exact],
+    ["nonmatching", code.draft],
+    ["open", code.functions - code.exact - code.draft],
+  ]);
 
 export const codeSizes = (code: Code): [Status, number][] =>
-  nonzero([["pure", code.exactBytes], ["nonmatching", code.draftBytes], [
-    "open",
-    code.bytes - code.exactBytes - code.draftBytes,
-  ]]);
+  nonzero([
+    ["pure", code.exactBytes],
+    ["nonmatching", code.draftBytes],
+    ["open", code.bytes - code.exactBytes - code.draftBytes],
+  ]);
 
 export const isDone = (fn: Pick<Fn, "type" | "status" | "fuzzy">): boolean =>
   STATUS[fn.status].doneIn.includes(fn.type) && fn.fuzzy === 100;

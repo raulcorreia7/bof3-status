@@ -49,7 +49,8 @@ function unitFields(model: Model, unit: Unit): Field[] {
   );
   if (unit.source?.endsWith(".c")) fields.push(field(F.source, text(unit.source, { code: true })));
   else if (unit.source) fields.push(field(F.source, text(unit.source, { code: true, mute: true })));
-  else {fields.push(field(
+  else {
+    fields.push(field(
       F.source,
       text(
         unit.type === "sdk"
@@ -57,7 +58,8 @@ function unitFields(model: Model, unit: Unit): Field[] {
           : INSPECT.noSource,
         { mute: true },
       ),
-    ));}
+    ));
+  }
   fields.push(field(F.previous, ...around(previous)), field(F.next, ...around(next)));
   return fields;
 }
