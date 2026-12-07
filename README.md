@@ -32,19 +32,13 @@ cd bof3-status
 make setup
 ```
 
-## Commands
-
-`make help` lists them; each runs the `npm run` script of the same purpose. `make check` is the full gate.
-
 ## Run
 
 ```sh
 npm run dev   # dev server on `data/report.json`
 ```
 
-The site links `report.json` and `progress.png` and serves `progress.svg` and `badge.svg`.
-
-`npm run` lists the scripts. Reviewed license exceptions live in `licenses.json`.
+`make help` lists the targets; `make check` is the full gate. The site links `report.json` and `progress.png` and serves `progress.svg` and `badge.svg`. Reviewed license exceptions live in `licenses.json`.
 
 ## How progress is measured
 
@@ -65,7 +59,7 @@ when it exists, else the committed `data/report.json`.
 To publish fresh progress, from the [bof3 workspace](https://github.com/raulcorreia7/bof3):
 
 ```sh
-sh tools/publish.sh .worktrees/status-publish
+sh tools/publish.sh
 ```
 
 The script builds decomp `main` in a checkout with the disc and the matching tools, uploads its
