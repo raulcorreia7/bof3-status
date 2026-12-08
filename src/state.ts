@@ -8,32 +8,47 @@ import {
   useContext,
 } from "solid-js";
 import { createStore, reconcile, unwrap } from "solid-js/store";
-import { currentHash, readRoute, scrollAfterDraw, watchRoute, writeHash } from "./browser.ts";
+import {
+  currentHash,
+  readRoute,
+  scrollAfterDraw,
+  watchRoute,
+  watchViewport,
+  writeHash,
+} from "./browser.ts";
 import { PAGE_STEP } from "./model/browse.ts";
 import { hrefOf, type Route, step } from "./model/route.ts";
 import { applyMode, type Mode, saveMode, storedMode, watchSystemScheme } from "./theme/apply.ts";
-import type { Scheme, Tokens } from "./theme/tokens.ts";
+import type { Tokens } from "./theme/tokens.ts";
 import type { Model } from "./types.ts";
-import type { Ctx } from "./viewtypes.ts";
 
 type Navigate = (patch: Partial<Route>, replace?: boolean, section?: string) => void;
 
-interface Page extends Ctx {
+export interface Page {
+  model: Model;
+  route: Route;
+  tokens: Tokens;
+  limit: number;
   go: Navigate;
   href: (patch: Partial<Route>, section?: string) => string;
-  scheme: Scheme;
   mode: Mode;
   setMode: (mode: Mode) => void;
   showMore: () => void;
 }
 
 const PageContext = createContext<Page>();
-
 export const PageProvider = PageContext.Provider;
+
 export function usePage(): Page {
   const page = useContext(PageContext);
   if (!page) throw new Error("usePage needs a PageProvider");
   return page;
+}
+
+export function useViewport(): { width: () => number; narrow: () => boolean } {
+  const [width, setWidth] = createSignal(window.innerWidth);
+  onCleanup(watchViewport(setWidth));
+  return { width, narrow: () => width() < 700 };
 }
 
 export function createPage(model: Model): Page {
@@ -48,19 +63,14 @@ export function createPage(model: Model): Page {
     }
     scrollAfterDraw(section, next.newPage);
   };
-  const href = (patch: Partial<Route>, section?: string) => hrefOf(route, patch, section);
 
   const [mode, setModeSignal] = createSignal<Mode>(storedMode());
-  const [applied, setApplied] = createSignal(applyMode(mode()));
+  const [tokens, setTokens] = createSignal(applyMode(mode()));
   createEffect(() => {
     const current = mode();
-    setApplied(applyMode(current));
-    if (current === "auto") onCleanup(watchSystemScheme(() => setApplied(applyMode("auto"))));
+    setTokens(applyMode(current));
+    if (current === "auto") onCleanup(watchSystemScheme(() => setTokens(applyMode("auto"))));
   });
-  const setMode = (next: Mode) => {
-    saveMode(next);
-    setModeSignal(next);
-  };
 
   const filterKey = createMemo(() =>
     [route.q, route.st, route.part, route.image, route.sort, route.dir].join("|")
@@ -72,20 +82,20 @@ export function createPage(model: Model): Page {
     model,
     route,
     go,
-    href,
-    get tokens(): Tokens {
-      return applied().tokens;
+    href: (patch, section) => hrefOf(route, patch, section),
+    get tokens() {
+      return tokens();
     },
-    get scheme(): Scheme {
-      return applied().scheme;
-    },
-    get mode(): Mode {
+    get mode() {
       return mode();
     },
-    get limit(): number {
+    get limit() {
       return limit();
     },
-    setMode,
+    setMode: (next) => {
+      saveMode(next);
+      setModeSignal(next);
+    },
     showMore: () => setLimit(limit() + PAGE_STEP),
   };
 }

@@ -1,247 +1,421 @@
-import { escapeText, percent } from "../model/format.ts";
+import { bytes, bytesOf, escapeText, number, percent, plural, round } from "../model/format.ts";
 import { codeCounts, STATUS, STATUSES } from "../model/status.ts";
-import { textWidth } from "../model/text.ts";
-import { MAP, POSTER, SDK, SUMMARY } from "../strings.ts";
-import type { Code, Model } from "../types.ts";
-import { bar, C, FONT, frame, rect, text } from "./svg.ts";
-import { type Block, panel, sorted, weightOf } from "./tiles.ts";
+import { DARK as C } from "../theme/tokens.ts";
+import type { Code, Fn, Model } from "../types.ts";
+import { FONT, textWidth } from "./badge.ts";
 
 const WIDTH = 1600;
 const MARGIN = 24;
 const GAP = 20;
 const GAME_WIDTH = 1020;
 const SIDE_WIDTH = WIDTH - 2 * MARGIN - GAME_WIDTH - GAP;
-const SDK_SCALE = 2;
+const TITLE = "Breath of Fire III decompilation status";
 
-interface Drawn {
-  svg: string;
-  bottom: number;
+type Box = [number, number, number, number];
+type Block = { name: string; rows: Fn[] };
+
+const text = (
+  x: number,
+  y: number,
+  content: string,
+  size: number,
+  fill: string,
+  { anchor = "start", weight = "normal", outline = false } = {},
+) =>
+  `<text x="${round(x)}" y="${round(y + size * 0.8)}" font-size="${size}" fill="${fill}"`
+  + ` text-anchor="${anchor}" font-weight="${weight}"${
+    outline ? ` stroke="${C.bg}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"` : ""
+  } pointer-events="none">${escapeText(content)}</text>`;
+
+const rect = (x: number, y: number, w: number, h: number, fill: string, inner = "") => {
+  const b = `<rect x="${round(x)}" y="${round(y)}" width="${round(w)}" height="${
+    round(h)
+  }" fill="${fill}"`;
+  return inner ? `${b}>${inner}</rect>` : `${b}/>`;
+};
+
+const frame = (x: number, y: number, w: number, h: number, color: string) =>
+  `<rect x="${round(x)}" y="${round(y)}" width="${round(w)}" height="${
+    round(h)
+  }" fill="none" stroke="${color}" pointer-events="none"/>`;
+
+function bar(x: number, y: number, w: number, h: number, parts: [number, string][], total: number) {
+  let svg = rect(x, y, w, h, C.track);
+  let at = x;
+  for (const [value, color] of parts) {
+    const seg = total ? (value / total) * w : 0;
+    if (seg > 0) svg += rect(at, y, seg, h, color);
+    at += seg;
+  }
+  return svg;
 }
 
-const sdkBlocks = (model: Model): Block[] =>
-  model.libraries.map((lib) => ({ name: lib.name, rows: sorted(lib.functions) }));
+const codeBar = (x: number, y: number, w: number, h: number, code: Code) =>
+  bar(x, y, w, h, codeCounts(code).map(([k, n]) => [n, C.status[k]]), code.functions);
 
-function cards(model: Model, y: number): Drawn {
-  const game = model.code;
-  const items: [string, string, string, string][] = [
-    [
-      `${percent(game.exact, game.functions, 3)}%`,
-      SUMMARY.gameFunctions,
-      SUMMARY.of(game.exact, game.functions),
-      C.status.pure,
-    ],
-    [
-      `${percent(game.exactBytes, game.bytes, 3)}%`,
-      SUMMARY.gameBytes,
-      SUMMARY.ofBytes(game.exactBytes, game.bytes),
-      C.status.pure,
-    ],
-    [`${model.game.fuzzy.toFixed(1)}%`, SUMMARY.fuzzy, SUMMARY.fuzzyNote, C.status.pure],
-  ];
-  const width = (WIDTH - 2 * MARGIN - (items.length - 1) * GAP) / items.length;
-  const height = 100;
-  let svg = "";
-  items.forEach(([big, title, sub, color], index) => {
-    const x = MARGIN + index * (width + GAP);
-    svg += rect(x, y, width, height, C.card)
-      + frame(x + 0.5, y + 0.5, width - 1, height - 1, C.line);
-    svg += text(x + 16, y + 9, title, 15, C.ink);
-    svg += text(x + 16, y + 34, big, 44, color, { weight: "bold" });
-    svg += text(x + 16, y + 76, sub, 14, C.mute);
-  });
-  return { svg, bottom: y + height };
+function shorten(content: string, size: number, room: number): string {
+  if (textWidth(content, size) <= room) return content;
+  let cut = content;
+  while (cut && textWidth(`${cut}…`, size) > room) cut = cut.slice(0, -1);
+  return cut ? `${cut}…` : "";
 }
 
-function legend(model: Model, x: number, y: number): Drawn {
-  const { code } = model;
-  const rows: [keyof typeof C.status, string][] = [
-    ["pure", MAP.key(code.exact, code.exactBytes)],
-    ["nonmatching", MAP.key(code.draft, null)],
-    ["open", MAP.key(code.functions - code.exact - code.draft, null)],
-  ];
-  let svg = text(x, y, POSTER.statusHeading, 24, C.ink);
-  rows.forEach(([key, sub], index) => {
-    const top = y + 40 + index * 38;
-    svg += rect(x, top + 2, 20, 20, C.status[key]);
-    svg += text(x + 30, top - 2, STATUS[key].label, 16, C.ink);
-    svg += text(x + 30, top + 17, sub, 12, C.mute);
-  });
-  return { svg, bottom: y + 40 + rows.length * 38 };
-}
-
-const codeBar = (x: number, y: number, width: number, height: number, code: Code): string =>
-  bar(
-    x,
-    y,
-    width,
-    height,
-    codeCounts(code).map(([key, count]) => [count, C.status[key]]),
-    code.functions,
+const weightOf = (rows: Fn[]) => rows.reduce((s, r) => s + Math.max(r.bytes, 80), 0);
+const sorted = (rows: Fn[]) =>
+  [...rows].sort((a, b) =>
+    STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status) || a.target.localeCompare(b.target)
+    || (a.address ?? Number.MAX_SAFE_INTEGER) - (b.address ?? Number.MAX_SAFE_INTEGER)
   );
 
-const ROW = 20;
-const ROW_COLUMNS = 3;
-const TILE = 18;
-const TILE_GAP = 3;
+/** Squarified treemap (Bruls, Huizing and van Wijk, 2000): one [x, y, w, h] per weight. */
+function squarify(weights: number[], x: number, y: number, w: number, h: number): Box[] {
+  const worst = (row: number[], side: number) => {
+    const s = row.reduce((a, b) => a + b, 0);
+    return Math.max(
+      ...row.map((v) => Math.max((side * side * v) / (s * s), (s * s) / (side * side * v))),
+    );
+  };
+  const order = weights.map((_, i) => i).sort((a, b) => (weights[b] ?? 0) - (weights[a] ?? 0));
+  const total = weights.reduce((a, b) => a + b, 0);
+  const out: Box[] = weights.map(() => [x, y, 0, 0]);
+  if (total <= 0 || w <= 0 || h <= 0) return out;
+  const areas = order.map((i) => ((weights[i] ?? 0) * w * h) / total);
+  for (let start = 0; start < areas.length;) {
+    const side = Math.min(w, h);
+    let end = start + 1;
+    while (
+      end < areas.length
+      && worst(areas.slice(start, end + 1), side) <= worst(areas.slice(start, end), side)
+    ) {
+      end++;
+    }
+    const row = areas.slice(start, end);
+    const thick = row.reduce((a, b) => a + b, 0) / side;
+    let offset = 0;
+    row.forEach((area, k) => {
+      const len = area / thick;
+      const idx = order[start + k];
+      if (idx !== undefined) {
+        out[idx] = w >= h ? [x, y + offset, thick, len] : [x + offset, y, len, thick];
+      }
+      offset += len;
+    });
+    if (w >= h) [x, w] = [x + thick, w - thick];
+    else [y, h] = [y + thick, h - thick];
+    start = end;
+  }
+  return out;
+}
 
-function domainPanel(model: Model, x: number, y: number, width: number): Drawn {
-  let svg = text(x, y, MAP.heading, 24, C.ink);
+function fitLabel(name: string, w: number, h: number): { lines: string[]; size: number } | null {
+  const short = name.replace(".EMI", "");
+  const [head = short, slot] = short.split(" slot ");
+  const two = slot === undefined ? null : [head, `slot ${slot}`];
+  const [stem = short, ext] = short.split(".");
+  const halves = ext !== undefined
+    ? [stem, ext]
+    : short.includes(" ")
+    ? null
+    : [short.slice(0, short.length >> 1), short.slice(short.length >> 1)];
+  const [lead = short, rest] = short.split(": ");
+  const listed = rest === undefined ? null : [`${lead}:`, ...rest.split(", ")];
+  const tries: [string[] | null, number][] = [
+    [[name], 15],
+    [[short], 15],
+    [[short], 12],
+    [two, 12],
+    [[short], 10],
+    [two, 10],
+    [listed, 12],
+    [listed, 10],
+    [halves, 10],
+    [halves, 8],
+  ];
+  for (const [lines, size] of tries) {
+    if (
+      lines && lines.length * (size + 2) + 3 <= h
+      && Math.max(...lines.map((l) => textWidth(l, size))) <= w - 8
+    ) {
+      return { lines, size };
+    }
+  }
+  return null;
+}
+
+function sdkPanel(title: string, blocks: Block[], x: number, y: number, width: number) {
+  const small = blocks.filter((b) => weightOf(b.rows) * 1.7 < 2300);
+  const merged = small.length < 2
+    ? blocks
+    : [
+      ...blocks.filter((b) => !small.includes(b)),
+      {
+        name: `other: ${small.map((b) => b.name).join(", ")}`,
+        rows: sorted(small.flatMap((b) => b.rows)),
+      },
+    ];
+  const height = (merged.reduce((s, b) => s + weightOf(b.rows), 0) * 1.7) / width;
+  const top = y + 40;
+  const boxes = squarify(merged.map((b) => weightOf(b.rows)), x, top, width, height);
+  const size = textWidth(title, 24) <= width ? 24 : 19;
+  let svg = text(x, y, shorten(title, size, width), size, C.ink);
+  const leaders: [Block, Box][] = [];
+  merged.forEach((b, i) => {
+    const box = boxes[i];
+    if (!box) return;
+    const [bx, by, bw, bh] = [box[0] + 2, box[1] + 2, box[2] - 4, box[3] - 4];
+    if (bw < 2 || bh < 2) {
+      leaders.push([b, box]);
+      return;
+    }
+    let [pitch, cols] = [0, 1];
+    for (let c = 1; c <= b.rows.length; c++) {
+      const p = Math.min(bw / c, bh / Math.ceil(b.rows.length / c));
+      if (p > pitch) [pitch, cols] = [p, c];
+    }
+    const edge = pitch - (pitch >= 4 ? 1 : 0);
+    b.rows.forEach((row, j) => {
+      const tip = `${row.name} · ${STATUS[row.status].label} · ${bytes(row.bytes)}`;
+      svg += rect(
+        bx + (j % cols) * pitch,
+        by + Math.floor(j / cols) * pitch,
+        edge,
+        edge,
+        C.status[row.status],
+        `<title>${escapeText(tip)}</title>`,
+      );
+    });
+    const fit = fitLabel(b.name, bw, bh);
+    if (fit) {
+      fit.lines.forEach((
+        l,
+        n,
+      ) => (svg += text(bx + 4, by + 2 + n * (fit.size + 2), l, fit.size, "#ffffff", {
+        outline: true,
+      })));
+    } else leaders.push([b, box]);
+  });
+  svg += frame(x - 1, top - 1, width + 2, height + 2, C.line);
+  let bottom = top + height;
+  for (const [b, box] of leaders) {
+    svg += `<path d="M${round(box[0] + box[2] / 2)} ${round(box[1] + box[3] / 2)}V${
+      round(bottom + 8)
+    }" stroke="${C.mute}" fill="none"/>`;
+    svg += text(x + width, bottom + 10, shorten(b.name, 14, width), 14, C.ink, { anchor: "end" });
+    bottom += 20;
+  }
+  return { svg, bottom: bottom + (leaders.length ? 8 : 0) };
+}
+
+function cards(model: Model, y: number) {
+  const { exact, functions, exactBytes, bytes: totalBytes } = model.code;
+  const items: [string, string, string][] = [
+    [
+      `${percent(exact, functions, 3)}%`,
+      "Game functions",
+      `${number(exact)} of ${number(functions)} rebuilt in C`,
+    ],
+    [
+      `${percent(exactBytes, totalBytes, 3)}%`,
+      "Game code by size",
+      `${bytesOf(exactBytes, totalBytes)} rebuilt in C`,
+    ],
+    [
+      `${model.game.fuzzy.toFixed(1)}%`,
+      "Fuzzy match",
+      "how close the game code is to the original, by size",
+    ],
+  ];
+  const w = (WIDTH - 2 * MARGIN - 2 * GAP) / 3;
+  let svg = "";
+  items.forEach(([big, title, sub], i) => {
+    const x = MARGIN + i * (w + GAP);
+    svg += rect(x, y, w, 100, C.card) + frame(x + 0.5, y + 0.5, w - 1, 99, C.line)
+      + text(x + 16, y + 9, title, 15, C.ink)
+      + text(x + 16, y + 34, big, 44, C.status.pure, { weight: "bold" })
+      + text(x + 16, y + 76, sub, 14, C.mute);
+  });
+  return { svg, bottom: y + 100 };
+}
+
+function domainPanel(model: Model, x: number, y: number, width: number) {
+  let svg = text(x, y, "Parts of the game", 24, C.ink);
   let top = y + 44;
   for (const group of model.groups.filter((g) => g.code.functions)) {
-    const images = group.targets.filter((target) => target.code.functions);
+    const images = group.targets.filter((t) => t.code.functions);
     const share = `${percent(group.code.exact, group.code.functions, 3)}%`;
-    svg += text(x, top, group.label, 17, C.ink, { weight: "bold" });
-    const after = x + textWidth(group.label, 17) * 1.06 + 12;
-    svg += text(after, top, share, 17, C.status.pure, { weight: "bold" });
-    svg += text(
-      width + x,
-      top + 3,
-      MAP.group(group.code.exact, group.code.functions, group.code.bytes, images.length),
-      13,
-      C.mute,
-      { anchor: "end" },
-    );
-    svg += codeBar(x, top + 26, width, 10, group.code);
+    const summary = `${number(group.code.exact)} of ${plural(group.code.functions, "function")} · ${
+      bytes(group.code.bytes)
+    } · ${plural(images.length, "image")}`;
+    svg += text(x, top, group.label, 17, C.ink, { weight: "bold" })
+      + text(x + textWidth(group.label, 17) * 1.06 + 12, top, share, 17, C.status.pure, {
+        weight: "bold",
+      })
+      + text(width + x, top + 3, summary, 13, C.mute, { anchor: "end" })
+      + codeBar(x, top + 26, width, 10, group.code);
     top += 46;
     if (group.tiles) {
-      const cols = Math.floor((width + TILE_GAP) / (TILE + TILE_GAP));
-      images.forEach((target, index) => {
-        const tx = x + (index % cols) * (TILE + TILE_GAP);
-        const ty = top + Math.floor(index / cols) * (TILE + TILE_GAP);
-        let fill = ty + TILE;
-        svg += rect(tx, ty, TILE, TILE, C.status.open, `<title>${escapeText(target.name)}</title>`);
-        for (const [key, count] of codeCounts(target.code).filter(([key]) => key !== "open")) {
-          const h = (count / target.code.functions) * TILE;
+      const cols = Math.floor((width + 3) / 21);
+      images.forEach((target, i) => {
+        const [tx, ty] = [x + (i % cols) * 21, top + Math.floor(i / cols) * 21];
+        let fill = ty + 18;
+        svg += rect(tx, ty, 18, 18, C.status.open, `<title>${escapeText(target.name)}</title>`);
+        for (const [k, count] of codeCounts(target.code).filter(([k]) => k !== "open")) {
+          const h = (count / target.code.functions) * 18;
           fill -= h;
-          svg += rect(tx, fill, TILE, h, C.status[key]);
+          svg += rect(tx, fill, 18, h, C.status[k]);
         }
       });
-      top += Math.ceil(images.length / cols) * (TILE + TILE_GAP) + 16;
+      top += Math.ceil(images.length / cols) * 21 + 16;
     } else {
-      const columnWidth = (width - (ROW_COLUMNS - 1) * GAP) / ROW_COLUMNS;
-      const nameWidth = Math.max(...images.map((target) => textWidth(target.name, 12))) + 10;
-      const countWidth = 70;
-      const barRoom = columnWidth - nameWidth - countWidth - 12;
-      const peak = Math.max(...images.map((target) => target.code.bytes), 1);
-      const lines = Math.ceil(images.length / ROW_COLUMNS);
-      images.forEach((target, index) => {
-        const cx = x + Math.floor(index / lines) * (columnWidth + GAP);
-        const cy = top + (index % lines) * ROW;
-        svg += text(cx, cy, target.name, 12, C.ink);
-        svg += codeBar(
-          cx + nameWidth,
-          cy + 2,
-          Math.max((target.code.bytes / peak) * barRoom, 2),
-          11,
-          target.code,
-        );
-        svg += text(
-          cx + columnWidth,
-          cy,
-          MAP.image(target.code.exact, target.code.functions),
-          12,
-          C.mute,
-          { anchor: "end" },
-        );
+      const colW = (width - 2 * GAP) / 3;
+      const nameW = Math.max(...images.map((t) => textWidth(t.name, 12))) + 10;
+      const barRoom = colW - nameW - 82;
+      const peak = Math.max(...images.map((t) => t.code.bytes), 1);
+      const lines = Math.ceil(images.length / 3);
+      images.forEach((target, i) => {
+        const [cx, cy] = [x + Math.floor(i / lines) * (colW + GAP), top + (i % lines) * 20];
+        svg += text(cx, cy, target.name, 12, C.ink)
+          + codeBar(
+            cx + nameW,
+            cy + 2,
+            Math.max((target.code.bytes / peak) * barRoom, 2),
+            11,
+            target.code,
+          )
+          + text(
+            cx + colW,
+            cy,
+            `${number(target.code.exact)} of ${number(target.code.functions)}`,
+            12,
+            C.mute,
+            {
+              anchor: "end",
+            },
+          );
       });
-      top += lines * ROW + 16;
+      top += lines * 20 + 16;
     }
   }
   return { svg, bottom: top - 16 };
 }
 
-function libraryPanel(model: Model, x: number, y: number, width: number): Drawn {
+function libraryPanel(model: Model, x: number, y: number, width: number) {
   const libs = model.libraries.filter((lib) => lib.count > 2);
-  let svg = text(x, y, POSTER.libraries, 24, C.ink);
+  let svg = text(x, y, "PsyQ libraries and versions", 24, C.ink);
   const peak = Math.max(...libs.map((lib) => weightOf(lib.functions)), 1);
-  const nameWidth = Math.max(
-    ...libs.map((lib) => textWidth(lib.name === "assembly" ? SDK.assemblyLibrary : lib.name, 14)),
+  const nameW = Math.max(
+    ...libs.map((lib) => textWidth(lib.name === "assembly" ? "split assembly" : lib.name, 14)),
   ) + 12;
-  const barWidth = width - nameWidth - 96;
-  libs.forEach((lib, index) => {
-    const top = y + 40 + index * 36;
-    const length = Math.max((weightOf(lib.functions) / peak) * barWidth, 2);
+  const barW = width - nameW - 96;
+  libs.forEach((lib, i) => {
+    const top = y + 40 + i * 36;
     const assembly = lib.name === "assembly";
-    svg += text(x, top, assembly ? SDK.assemblyLibrary : lib.name, 14, C.ink);
-    svg += bar(
-      x + nameWidth,
-      top + 1,
-      length,
-      14,
-      STATUSES.map((key) => [lib.statuses[key].functions, C.status[key]]),
-      lib.count,
-    );
-    svg += text(
-      x + width,
-      top,
-      assembly ? SDK.assemblyOnly(lib.count) : SDK.done(lib.tiers.object, lib.count),
-      13,
-      C.mute,
-      { anchor: "end" },
-    );
-    const versions = Object.entries(lib.versions).map(([version, units]) => `${version} ×${units}`)
-      .join(" · ");
-    svg += text(
-      x + nameWidth,
-      top + 18,
-      assembly ? "" : versions ? SDK.versions(versions) : POSTER.libraryLinked,
-      11,
-      C.mute,
-    );
+    const versions = Object.entries(lib.versions).map(([v, n]) => `${v} ×${n}`).join(" · ");
+    svg += text(x, top, assembly ? "split assembly" : lib.name, 14, C.ink)
+      + bar(
+        x + nameW,
+        top + 1,
+        Math.max((weightOf(lib.functions) / peak) * barW, 2),
+        14,
+        STATUSES.map((k) => [lib.statuses[k].functions, C.status[k]]),
+        lib.count,
+      )
+      + text(
+        x + width,
+        top,
+        assembly
+          ? `${number(lib.count)} split assembly`
+          : `${number(lib.tiers.object)} of ${number(lib.count)}`,
+        13,
+        C.mute,
+        { anchor: "end" },
+      )
+      + text(
+        x + nameW,
+        top + 18,
+        assembly ? "" : versions ? `from PsyQ ${versions}` : "linked",
+        11,
+        C.mute,
+      );
   });
   const s = model.sdk.statuses;
   svg += text(
     x,
     y + 40 + libs.length * 36,
-    POSTER.libraryKey(s.object.functions, s.assembly.functions),
+    `${number(s.object.functions)} linked from PsyQ objects · ${
+      number(s.assembly.functions)
+    } split assembly`,
     13,
     C.mute,
   );
   return { svg, bottom: y + 40 + libs.length * 36 + 22 };
 }
 
-function qualityRow(model: Model, y: number): Drawn {
-  let svg = text(MARGIN, y, POSTER.qualityHeading, 24, C.ink);
-  const width = (WIDTH - 2 * MARGIN - 4 * GAP) / 5;
-  POSTER.qualityCards(model.quality).forEach(([name, value, sub], index) => {
-    const x = MARGIN + index * (width + GAP);
-    const top = y + 40;
-    svg += rect(x, top, width, 70, C.card) + frame(x + 0.5, top + 0.5, width - 1, 69, C.line);
-    svg += text(x + 14, top + 8, value, 30, C.ink, { weight: "bold" });
-    svg += text(x + 14 + textWidth(value, 30) * 1.18 + 12, top + 10, name, 15, C.ink);
-    svg += text(x + 14, top + 46, sub, 12, C.mute);
-  });
-  return { svg, bottom: y + 40 + 70 };
-}
-
 export function renderPoster(model: Model): string {
-  let svg = text(MARGIN, MARGIN - 4, POSTER.title, 34, C.ink, { weight: "bold" });
-  svg += text(MARGIN, MARGIN + 38, POSTER.subtitle, 15, C.mute);
+  const { code, hand, game, sdk } = model;
   const top = cards(model, MARGIN + 70);
-  svg += top.svg;
-
-  const sdkTitle = POSTER.sdkTitle(
-    percent(model.sdk.done, model.sdk.count),
-    model.sdk.done,
-    model.sdk.count,
-  );
   const y = top.bottom + GAP + 6;
   const left = domainPanel(model, MARGIN, y, GAME_WIDTH);
   const right = MARGIN + GAME_WIDTH + GAP;
-  const side = panel(sdkTitle, sdkBlocks(model), right, y, SIDE_WIDTH, SDK_SCALE);
-  svg += left.svg + side.svg;
-  const key = legend(model, right, side.bottom + GAP);
-  svg += key.svg;
+  const side = sdkPanel(
+    `PsyQ SDK: ${percent(sdk.done, sdk.count)}% library objects (${number(sdk.done)} of ${
+      number(sdk.count)
+    })`,
+    model.libraries.map((lib) => ({ name: lib.name, rows: sorted(lib.functions) })),
+    right,
+    y,
+    SIDE_WIDTH,
+  );
 
-  const libs = libraryPanel(model, right, key.bottom + GAP, SIDE_WIDTH);
-  svg += libs.svg;
-  const quality = qualityRow(model, Math.max(left.bottom, libs.bottom) + 2 * GAP);
-  svg += quality.svg;
+  const keyY = side.bottom + GAP;
+  const legendRows: [keyof typeof C.status, string][] = [
+    ["pure", `${plural(code.exact, "function")} · ${bytes(code.exactBytes)}`],
+    ["nonmatching", plural(code.draft, "function")],
+    ["open", plural(code.functions - code.exact - code.draft, "function")],
+  ];
+  let keySvg = text(right, keyY, "Status of game code", 24, C.ink);
+  legendRows.forEach(([k, sub], i) => {
+    const ky = keyY + 40 + i * 38;
+    keySvg += rect(right, ky + 2, 20, 20, C.status[k])
+      + text(right + 30, ky - 2, STATUS[k].label, 16, C.ink)
+      + text(right + 30, ky + 17, sub, 12, C.mute);
+  });
 
-  const height = Math.ceil(quality.bottom + MARGIN);
+  const libs = libraryPanel(model, right, keyY + 40 + legendRows.length * 38 + GAP, SIDE_WIDTH);
+  const qy = Math.max(left.bottom, libs.bottom) + 2 * GAP;
+  const qItems: [string, string, string][] = [
+    ["Rebuilt in C", number(code.exact), "game functions, byte for byte"],
+    ["Drafts in C", number(code.draft), "game functions that do not match yet"],
+    [
+      "Not started",
+      number(code.functions - code.exact - code.draft),
+      "game functions still the original assembly",
+    ],
+    ["Fuzzy match", `${game.fuzzy.toFixed(1)}%`, "how close the game code is, by size"],
+    [
+      "Hand-written",
+      `${number(hand.done)} of ${number(hand.count)}`,
+      "assembly units that match exactly",
+    ],
+  ];
+  let qSvg = text(MARGIN, qy, "Match quality", 24, C.ink);
+  const qw = (WIDTH - 2 * MARGIN - 4 * GAP) / 5;
+  qItems.forEach(([name, value, sub], i) => {
+    const x = MARGIN + i * (qw + GAP);
+    const qt = qy + 40;
+    qSvg += rect(x, qt, qw, 70, C.card) + frame(x + 0.5, qt + 0.5, qw - 1, 69, C.line)
+      + text(x + 14, qt + 8, value, 30, C.ink, { weight: "bold" })
+      + text(x + 14 + textWidth(value, 30) * 1.18 + 12, qt + 10, name, 15, C.ink)
+      + text(x + 14, qt + 46, sub, 12, C.mute);
+  });
+
+  const height = Math.ceil(qy + 110 + MARGIN);
+  const body = text(MARGIN, MARGIN - 4, TITLE, 34, C.ink, { weight: "bold" })
+    + text(MARGIN, MARGIN + 38, "from the objdiff report", 15, C.mute)
+    + top.svg + left.svg + side.svg + keySvg + libs.svg + qSvg;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${height}" width="${WIDTH}" height="${height}"`
-    + ` font-family="${FONT}" role="img" aria-label="${escapeText(POSTER.title)}">`
-    + `<rect width="${WIDTH}" height="${height}" fill="${C.bg}"/>${svg}</svg>`
+    + ` font-family="${FONT}" role="img" aria-label="${escapeText(TITLE)}">`
+    + `<rect width="${WIDTH}" height="${height}" fill="${C.bg}"/>${body}</svg>`
   );
 }

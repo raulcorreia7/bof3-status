@@ -9,9 +9,8 @@ The home page shows a treemap of game parts or images beside one PsyQ SDK group,
 
 ## How the page is built
 
-- `src/views/App.tsx` lists the home page sections. Each has an anchor `id` (`#map`) and a title, which is also its navigation link, and draws views from a selector.
-- A selector (`src/selectors.ts`) is a pure function from the model and the route to the data one view draws (`src/viewtypes.ts`).
-- The route names a page (home, a part, an image) and, apart from it, the source file open in the side panel (`src/views/Inspector.tsx`, `src/inspect.ts`).
+- `src/views/App.tsx` lists the home page sections (`SECTIONS` in `src/model/route.ts`). Views read `Model` directly without an intermediate selector or DTO layer.
+- The route names a page (home, a part, an image) and, apart from it, the source file open in the side panel (`src/views/Inspector.tsx`).
 - Links are `Jump` (`src/views/ui.tsx`): a real `href`; a plain click calls `go`, which pushes the route and starts the page at the top or scrolls to the named section.
 - State is in `src/state.ts`: a Solid store for the route, the theme and the table's row limit. The route moves through the pure `step` in `src/model/route.ts`; `src/browser.ts` holds the history, hashchange, scroll and resize side effects. `go` copies what it stores because the store changes objects in place.
 - `src/views/Chart.tsx` keeps one ECharts instance per chart. Option updates merge; a treemap replaces its data and crossfades for 180 ms (`prefers-reduced-motion` turns it off). Builders set `animation: false` on the series, because the treemap series otherwise runs a 900 ms update that ignores the top-level flag. A label formatter must not read the layout back, or the first paint has no labels. Only the treemap and tooltip parts load; bars are plain DOM.
@@ -20,11 +19,10 @@ The home page shows a treemap of game parts or images beside one PsyQ SDK group,
 
 ## Add or change things
 
-- Add, remove or reorder a section: `NAV` and `Sections` in `src/views/App.tsx`; reuse a view with a new selector.
-- Add a view: A data shape in `src/viewtypes.ts`, a component in `src/views/`, its use in `Sections`.
-- Add a status: A row in `STATUS_TABLE` (`src/model/status.ts`), its label in `STATUS_LABEL` (`src/strings.ts`), its colors in `src/theme/tokens.ts`.
-- Add or reshape a part of the game: `GROUP_RULES` in `src/model/groups.ts` (id pattern to group; `tiles` for a tile grid), its place in `PAGE_ORDER`, its heading and note in `GROUP_LABEL` and `GROUP_NOTE`. A target no rule matches is `other`.
-- Change wording: `src/strings.ts`, one name per thing.
+- Add, remove or reorder a section: `SECTIONS` in `src/model/route.ts` and `Sections` in `src/views/App.tsx`.
+- Add a view: A component in `src/views/`, rendered from `Sections`.
+- Add a status: A row in `STATUS_TABLE` (`src/model/status.ts`) and its colors in `src/theme/tokens.ts`.
+- Add or reshape a part of the game: `GROUPS` and `GROUP_RULES` in `src/model/groups.ts` (id pattern to group; `tiles` for a tile grid). A target no rule matches is `other`.
 - Change the data shape: `src/model/schema.ts` and `src/model/report.ts`, then publish a matching `data/report.json`.
 
 Links: `#fn/exe%2Fslus_004_22%2Flz77_decode_begin` (a source file open on the home page), `#image/emi%2Fworld00%2Farea037%2F13` (`?fn=` opens a file beside it), `#part/battle`, `#map` (a home section). Old `#target/...` and `#group/...` links redirect. The function list takes `q`, `st`, `part`, `image`, `sort` and `dir`.

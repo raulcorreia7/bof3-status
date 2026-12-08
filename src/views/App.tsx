@@ -1,40 +1,40 @@
-import { createEffect, createMemo, For, type JSX, onMount, Show } from "solid-js";
+import { createEffect, createMemo, For, type JSX, lazy, onMount, Show } from "solid-js";
+import { scrollToSection } from "../browser.ts";
 import { chartRef, overviewTree, treemapOption } from "../charts/treemap.ts";
-import { inspector } from "../inspect.ts";
-import { sourceLine } from "../model/format.ts";
-import { HOME, sectionOfHash } from "../model/route.ts";
-import {
-  apart,
-  domains,
-  gamePage,
-  overviewCards,
-  overviewMeter,
-  search,
-  searchTable,
-} from "../selectors.ts";
-import { createPage, PageProvider, usePage } from "../state.ts";
-import { BROWSER, FOOT, HEAD, MAP, METHOD, SDK, SUMMARY } from "../strings.ts";
+import { bytes, bytesOf, number, percent, plural, sourceLine } from "../model/format.ts";
+import { HOME, sectionOfHash, SECTIONS } from "../model/route.ts";
+import { STATUS } from "../model/status.ts";
+import { createPage, PageProvider, usePage, useViewport } from "../state.ts";
 import type { Mode } from "../theme/apply.ts";
 import type { Model } from "../types.ts";
-import { useViewport } from "../viewport.ts";
-import { Cards, Filters, Meters, Table, Text } from "./Basic.tsx";
-import { Chart, type ChartClick } from "./Chart.tsx";
+import { FunctionSearch } from "./Basic.tsx";
+import type { ChartClick } from "./Chart.tsx";
 import { Domains } from "./Domains.tsx";
-import { GamePageView } from "./GamePage.tsx";
+import { GamePageView, pageTitle } from "./GamePage.tsx";
 import { Inspector } from "./Inspector.tsx";
-import { scrollToSection } from "./scroll.ts";
-import { Chip, Jump } from "./ui.tsx";
+import { Chip, Jump, Meter, sdkVersion } from "./ui.tsx";
 
-const NAV = [
-  { id: "map", title: MAP.heading },
-  { id: "overview", title: SUMMARY.overviewHeading },
-  { id: "find", title: BROWSER.heading },
-  { id: "method", title: METHOD.heading },
-  { id: "parts", title: MAP.detailsHeading },
-  { id: "sdk", title: SDK.heading },
+const Chart = lazy(() => import("./Chart.tsx"));
+
+const NEXT_MODE: Record<Mode, Mode> = { auto: "light", light: "dark", dark: "auto" };
+const THEME_LABEL: Record<Mode, string> = {
+  auto: "Theme: automatic",
+  light: "Theme: light",
+  dark: "Theme: dark",
+};
+
+const METHOD_POINTS = [
+  "A function counts as rebuilt in C only when its fuzzy match is exactly 100 percent: the C source compiles to the same bytes as the original game code.",
+  "A draft in C compiles but still differs from the original. It has a match below 100 percent and does not count as rebuilt.",
+  "Percentages come in two forms: by function count and by code bytes. Bytes weigh a large function more than a small one.",
+  "The PsyQ SDK and hand-written assembly are not game work. They stay out of every game code figure.",
+  "objdiff produces the report from the decompilation build; this page only reads it.",
 ];
 
-const NEXT: Record<Mode, Mode> = { auto: "light", light: "dark", dark: "auto" };
+const FOOTER_LINKS = [
+  { href: "https://github.com/raulcorreia7/bof3-status", label: "This site's source" },
+  { href: "https://github.com/raulcorreia7/bof3-player", label: "Audio player" },
+];
 
 export function App(props: { model: Model }) {
   const page = createPage(props.model);
@@ -47,14 +47,12 @@ export function App(props: { model: Model }) {
 
 function Layout() {
   const page = usePage();
-  const gamePageData = createMemo(() => gamePage(page));
   createEffect(() => {
-    document.title = HEAD.documentTitle(
-      gamePageData()?.title ?? (page.route.q ? BROWSER.heading : null),
-    );
+    const view = pageTitle(page) ?? (page.route.q ? "Find a function" : null);
+    document.title = view
+      ? `${view} · Breath of Fire III decompilation status`
+      : "Breath of Fire III decompilation status";
   });
-  const inspectorOpen = () => !!page.route.fn;
-  const inspectorData = createMemo(() => inspector(page));
   onMount(() => {
     const section = sectionOfHash(window.location.hash) ?? (page.route.q ? "find" : null);
     if (section) requestAnimationFrame(() => scrollToSection(section, false));
@@ -73,35 +71,36 @@ function Layout() {
         href="#content"
         onClick={skipToContent}
       >
-        {HEAD.skip}
+        Skip to the content
       </a>
       <div class="flex items-start">
         <div
           class={`mx-auto max-w-5xl min-w-0 flex-1 px-4 pt-5 pb-16 ${
-            inspectorOpen() ? "max-xl:pb-[64vh]" : ""
+            page.route.fn ? "max-xl:pb-[64vh]" : ""
           }`}
         >
           <Header />
           <main id="content" tabIndex={-1} class="min-w-0 focus:outline-none">
-            <Show when={gamePageData()} fallback={<Sections />}>
-              {(data) => <GamePageView data={data} />}
+            <Show when={page.route.view.type !== "home"} fallback={<Sections />}>
+              <GamePageView />
             </Show>
             <footer class="mt-10 border-t border-line pt-4 text-sm text-mute">
-              <p>{FOOT.text}</p>
-              <nav class="mt-2 flex flex-wrap gap-x-4 gap-y-1" aria-label={FOOT.linksLabel}>
-                <For each={FOOT.links}>
-                  {(l) => (
-                    <a class="text-ink hover:underline" href={l.href}>
-                      {l.label}
-                    </a>
-                  )}
+              <p>
+                Generated from the objdiff report; the page and the picture hold the same numbers.
+              </p>
+              <nav class="mt-2 flex flex-wrap gap-x-4 gap-y-1" aria-label="Project links">
+                <For each={FOOTER_LINKS}>
+                  {(l) => <a class="text-ink hover:underline" href={l.href}>{l.label}</a>}
                 </For>
               </nav>
-              <p class="mt-2">{FOOT.notice}</p>
+              <p class="mt-2">
+                A fan project, not affiliated with or endorsed by Capcom. Breath of Fire is a Capcom
+                trademark. No game data is included.
+              </p>
             </footer>
           </main>
         </div>
-        <Inspector data={inspectorData} />
+        <Inspector />
       </div>
     </>
   );
@@ -114,16 +113,16 @@ function Header() {
       <div class="flex items-start justify-between gap-3">
         <h1 class="text-2xl leading-tight font-bold max-sm:text-xl">
           <Jump class="text-ink hover:no-underline" to={{ view: HOME.view }}>
-            {HEAD.title}
+            Breath of Fire III decompilation
           </Jump>
         </h1>
-        <button type="button" class="btn" onClick={() => page.setMode(NEXT[page.mode])}>
-          {HEAD.theme[page.mode]}
+        <button type="button" class="btn" onClick={() => page.setMode(NEXT_MODE[page.mode])}>
+          {THEME_LABEL[page.mode]}
         </button>
       </div>
-      <p class="mt-1 text-sm text-mute">{HEAD.region}</p>
-      <nav class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label={HEAD.sections}>
-        <For each={NAV}>
+      <p class="mt-1 text-sm text-mute">US release (SLUS_004.22)</p>
+      <nav class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Sections">
+        <For each={SECTIONS}>
           {(section) => (
             <Jump to={{ view: HOME.view }} scroll={section.id}>
               {section.title}
@@ -134,7 +133,7 @@ function Header() {
       <Show when={sourceLine(page.model.source)}>
         {(line) => (
           <p class="mt-2 text-sm text-mute">
-            {HEAD.sourceFrom} {line().name}{" "}
+            Data from {line().name}{" "}
             <a class="text-ink hover:underline" href={line().href}>
               <code>{line().sha}</code>
             </a>{" "}
@@ -148,52 +147,132 @@ function Header() {
 
 function Sections() {
   const page = usePage();
-  const cards = createMemo(() => overviewCards(page));
-  const meters = createMemo(() => overviewMeter(page));
-  const filters = createMemo(() => search(page));
-  const table = createMemo(() => searchTable(page));
-  const map = createMemo(() => domains(page));
-  const sdk = createMemo(() => apart(page));
+  const code = () => page.model.code;
+  const cards = () => [
+    {
+      id: "game",
+      title: "Game functions",
+      big: `${percent(code().exact, code().functions, 3)}%`,
+      sub: `${number(code().exact)} of ${number(code().functions)} rebuilt in C`,
+    },
+    {
+      id: "game-bytes",
+      title: "Game code by size",
+      big: `${percent(code().exactBytes, code().bytes, 3)}%`,
+      sub: `${bytesOf(code().exactBytes, code().bytes)} rebuilt in C`,
+    },
+  ];
+  const sdkStats = createMemo(() => {
+    const linked = { units: 0, bytes: 0 };
+    const split = { units: 0, bytes: 0 };
+    for (const fn of page.model.functions) {
+      if (fn.type !== "sdk") continue;
+      const side = fn.tier === "object" ? linked : split;
+      side.units += 1;
+      side.bytes += fn.bytes;
+    }
+    return { linked, split, version: sdkVersion(page.model.functions) };
+  });
+
   return (
     <>
-      <Section id="map" title={MAP.heading}>
+      <Section id="map" title="Parts of the game">
         <p class="mt-2 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
-          <For each={cards().cards}>
+          <For each={cards()}>
             {(card) => (
               <span>
                 <span class="text-mute">{card.title}</span>{" "}
-                <b class="text-xl tabular-nums" style={{ color: card.color }}>{card.big}</b>
+                <b class="text-xl tabular-nums" style={{ color: STATUS.pure.color }}>{card.big}</b>
               </span>
             )}
           </For>
         </p>
         <p class="my-1 text-sm text-mute">
-          {MAP.help} <Jump to={{ view: HOME.view }} scroll="parts">{MAP.detailsHeading}</Jump>.
+          Select a part or image to explore its functions.{" "}
+          <Jump to={{ view: HOME.view }} scroll="parts">Explore the parts</Jump>.
         </p>
-        <p class="text-sm text-mute">{MAP.imageNote}</p>
+        <p class="text-sm text-mute">
+          An image is one game executable or one overlay file; slot N is its place in the EMI
+          archive.
+        </p>
         <HomeMap />
       </Section>
-      <Section id="overview" title={SUMMARY.overviewHeading}>
-        <Cards data={cards} />
-        <Meters data={meters} hideKey />
+
+      <Section id="overview" title="How far along?">
+        <div class="mt-2.5 grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-4">
+          <For each={cards()}>
+            {(card) => (
+              <div class="card" data-card={card.id}>
+                <div class="text-sm">{card.title}</div>
+                <div
+                  class="text-4xl leading-tight font-bold tabular-nums"
+                  style={{ color: STATUS.pure.color }}
+                >
+                  {card.big}
+                </div>
+                <div class="text-sm text-mute">{card.sub}</div>
+              </div>
+            )}
+          </For>
+        </div>
+        <div class="mt-3 text-sm text-mute">By functions</div>
+        <Meter
+          code={code()}
+          aria={`Game code, By functions: ${number(code().exact)} of ${
+            number(code().functions)
+          } rebuilt in C`}
+          class="mt-1 mb-3 h-3.5"
+        />
+        <div class="mt-3 text-sm text-mute">By code bytes</div>
+        <Meter
+          code={code()}
+          by="bytes"
+          aria={`Game code, By code bytes: ${
+            bytesOf(code().exactBytes, code().bytes)
+          } rebuilt in C`}
+          class="mt-1 mb-3 h-3.5"
+        />
       </Section>
-      <Section id="find" title={BROWSER.heading}>
-        <Filters data={filters} />
-        <Table data={table} />
+
+      <Section id="find" title="Find a function">
+        <FunctionSearch />
       </Section>
-      <Section id="method" title={METHOD.heading}>
+
+      <Section id="method" title="How progress is measured">
         <ul class="my-2 list-disc space-y-1 pl-5 text-sm">
-          <For each={METHOD.points}>{(point) => <li>{point}</li>}</For>
+          <For each={METHOD_POINTS}>{(point) => <li>{point}</li>}</For>
         </ul>
       </Section>
-      <Section id="parts" title={MAP.detailsHeading}>
-        <Domains data={map} />
+
+      <Section id="parts" title="Explore the parts">
+        <Domains />
       </Section>
-      <Section id="sdk" title={SDK.heading}>
-        <Text data={sdk} />
+
+      <Section id="sdk" title="PsyQ SDK">
+        <p class="my-1 text-sm">
+          {`Linked from PsyQ ${sdkStats().version} objects: ${
+            plural(sdkStats().linked.units, "unit")
+          }, ${bytes(sdkStats().linked.bytes)}. SDK, split assembly: ${
+            plural(sdkStats().split.units, "unit")
+          }, ${
+            bytes(sdkStats().split.bytes)
+          }. This is not game work: it is left out of every game code figure.`}
+        </p>
+        <p class="my-1 text-sm">
+          {`Image size: ${bytes(page.model.game.bytes)} of game code, ${
+            bytes(page.model.sdk.bytes)
+          } of SDK code and ${bytes(page.model.hand.bytes)} of hand-written assembly make ${
+            bytes(page.model.game.bytes + page.model.sdk.bytes + page.model.hand.bytes)
+          } in all.`}
+        </p>
+        <p class="my-1 text-sm">
+          <b>Hand-written assembly:</b>{" "}
+          {`${number(page.model.hand.done)} of ${
+            number(page.model.hand.count)
+          } functions match exactly. Neither counts in the game code figures.`}
+        </p>
         <p class="mt-2 text-sm text-mute">
-          {HEAD.getThe} <a href="report.json">{HEAD.data}</a> {HEAD.or}{" "}
-          <a href="progress.png">{HEAD.picture}</a>.
+          Get the <a href="report.json">report</a> or the <a href="progress.png">full picture</a>.
         </p>
       </Section>
     </>
@@ -243,16 +322,16 @@ function HomeMap() {
         </button>
       </div>
       <ul class="my-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        <li>{MAP.shading}</li>
+        <li>Block size: code bytes · Shade: percentage rebuilt in C by code size</li>
         <li>
           <Chip color={page.tokens.sdk} />
-          {SDK.group}
+          PsyQ SDK (linked)
         </li>
       </ul>
       <Chart
         option={option()}
         height={viewport.narrow() ? 800 : 540}
-        label={MAP.homeChartLabel}
+        label="Treemap of game parts and images, with linked PsyQ SDK code"
         onClick={onClick}
         replace
       />

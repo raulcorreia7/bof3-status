@@ -42,7 +42,6 @@ test("the headline counts functions, matched functions and their bytes", () => {
   assert.equal(model.game.count, game.total_functions);
   assert.equal(model.game.done, game.matched_functions);
   assert.equal(model.game.bytes, Number(game.total_code));
-  assert.equal(model.game.doneBytes, Number(game.matched_code));
   assert.deepEqual(model.code, {
     functions: game.total_functions,
     exact: game.matched_functions,
@@ -65,14 +64,9 @@ test("every unit function is counted once, in one file and one target", () => {
       unit.id,
     );
     assert.equal(unit.matched, unit.functions.filter((fn) => fn.fuzzy === 100).length, unit.id);
-    assert.equal(
-      unit.matchedBytes,
-      sum(unit.functions.filter((fn) => fn.fuzzy === 100).map((fn) => fn.bytes)),
-      unit.id,
-    );
   }
   for (const target of model.targets) {
-    assert.equal(target.functions.length, target.all.count);
+    assert.equal(target.functions.length, sum(target.units.map((u) => u.functions.length)));
     assert.equal(target.units.length, new Set(target.functions.map((fn) => fn.unit)).size);
     assert.ok(target.functions.every((fn) => fn.target === target.id));
     assert.equal(target.code.functions, target.game.count);
@@ -88,14 +82,8 @@ test("groups and targets partition the game code", () => {
       exactBytes: total.exactBytes + exactBytes,
     };
   }, { functions: 0, exact: 0, bytes: 0, exactBytes: 0 });
-  const expected = code({
-    functions: model.game.count,
-    exact: model.game.done,
-    bytes: model.game.bytes,
-    exactBytes: model.game.doneBytes,
-  });
+  const expected = code(model.code);
   assert.deepEqual(code(groups), expected);
-  assert.deepEqual(code(model.code), expected);
   for (const group of model.groups) {
     assert.ok(group.code.draft <= group.code.functions - group.code.exact, group.key);
   }

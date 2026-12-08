@@ -1,9 +1,40 @@
-import { For, type JSX } from "solid-js";
+import { createSignal, For, type JSX, onCleanup } from "solid-js";
+import { percent } from "../model/format.ts";
 import type { Route } from "../model/route.ts";
-import { STATUS } from "../model/status.ts";
+import { codeCounts, codeSizes, STATUS } from "../model/status.ts";
 import { usePage } from "../state.ts";
-import type { Status } from "../types.ts";
-import type { MeterRow, Part } from "../viewtypes.ts";
+import type { Code, Fn, Status } from "../types.ts";
+
+export const gameMapRoute = (
+  view: Extract<Route["view"], { type: "image" | "part" }>,
+): Partial<Route> => ({
+  view,
+  fn: null,
+  f: null,
+  q: "",
+  sort: "address",
+  dir: "asc",
+});
+
+export const sdkVersion = (functions: Fn[]): string =>
+  functions.find((fn) => fn.type === "sdk" && fn.version)?.version ?? "";
+
+export function useCopyLink(): { copied: () => boolean; copy: () => Promise<void> } {
+  const [copied, setCopied] = createSignal(false);
+  let timer = 0;
+  onCleanup(() => window.clearTimeout(timer));
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard blocked: the address bar still holds the link */
+    }
+  };
+  return { copied, copy };
+}
 
 export const Chip = (props: { color: string; class?: string }) => (
   <i
@@ -36,15 +67,27 @@ export const StatusKey = (props: { items: { label: string; color: string; sub: s
   </ul>
 );
 
-export const BarParts = (props: { parts: MeterRow["parts"] }) => (
-  <For each={props.parts}>
-    {(part) => <i style={{ width: `${part.width}%`, background: part.color }} />}
-  </For>
-);
+export const CodeParts = (props: { code: Code; by?: "functions" | "bytes" }) => {
+  const parts = () => {
+    const byBytes = props.by === "bytes";
+    const total = byBytes ? props.code.bytes : props.code.functions;
+    return (byBytes ? codeSizes(props.code) : codeCounts(props.code)).map(([key, amount]) => ({
+      width: percent(amount, total, 3),
+      color: STATUS[key].color,
+    }));
+  };
+  return (
+    <For each={parts()}>
+      {(part) => <i style={{ width: `${part.width}%`, background: part.color }} />}
+    </For>
+  );
+};
 
-export const Meter = (props: { row: MeterRow; class?: string }) => (
-  <div class={`bar ${props.class ?? "my-2"}`} role="img" aria-label={props.row.aria}>
-    <BarParts parts={props.row.parts} />
+export const Meter = (
+  props: { code: Code; aria: string; by?: "functions" | "bytes"; class?: string },
+) => (
+  <div class={`bar ${props.class ?? "my-2"}`} role="img" aria-label={props.aria}>
+    <CodeParts code={props.code} by={props.by} />
   </div>
 );
 
@@ -79,33 +122,4 @@ export function Jump(
       {props.children}
     </a>
   );
-}
-
-export function Parts(props: { parts: Part[] }) {
-  return <For each={props.parts}>{(part) => <PartView part={part} />}</For>;
-}
-
-function PartView(props: { part: Part }) {
-  const part = props.part;
-  const inner = part.code
-    ? <code class={part.mute ? "text-mute" : undefined}>{part.text}</code>
-    : part.text;
-  const body = part.status
-    ? <StatusChip status={part.status} />
-    : part.to
-    ? (
-      <Jump to={part.to} scroll={part.scroll}>
-        {inner}
-      </Jump>
-    )
-    : part.url
-    ? (
-      <a href={part.url} rel="noopener">
-        {inner}
-      </a>
-    )
-    : part.mute && !part.code
-    ? <span class="text-mute">{part.text}</span>
-    : inner;
-  return body;
 }

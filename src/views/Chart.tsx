@@ -1,14 +1,19 @@
-import type { ECharts } from "echarts/core";
+import { TreemapChart } from "echarts/charts";
+import { TooltipComponent } from "echarts/components";
+import type { ECharts, EChartsCoreOption } from "echarts/core";
+import * as echarts from "echarts/core";
+import { CanvasRenderer } from "echarts/renderers";
 import { createEffect, onCleanup, onMount, untrack } from "solid-js";
-import type { ChartOption } from "../charts/register.ts";
+
+echarts.use([TreemapChart, TooltipComponent, CanvasRenderer]);
 
 export interface ChartClick {
   data?: { ref?: unknown };
 }
 
 function capture(host: HTMLDivElement): HTMLCanvasElement | null {
-  const source = [...host.querySelectorAll("canvas")].find((canvas) =>
-    !canvas.classList.contains("chart-snapshot")
+  const source = [...host.querySelectorAll("canvas")].find((c) =>
+    !c.classList.contains("chart-snapshot")
   );
   if (!source) return null;
   host.querySelector(".chart-snapshot")?.remove();
@@ -17,47 +22,33 @@ function capture(host: HTMLDivElement): HTMLCanvasElement | null {
     "chart-snapshot pointer-events-none absolute inset-0 size-full transition-opacity duration-180 ease-out";
   overlay.width = source.width;
   overlay.height = source.height;
-  const context = overlay.getContext("2d");
-  if (!context) return null;
-  context.drawImage(source, 0, 0);
+  const ctx = overlay.getContext("2d");
+  if (!ctx) return null;
+  ctx.drawImage(source, 0, 0);
   host.append(overlay);
   return overlay;
 }
 
-function release(overlay: HTMLCanvasElement): void {
-  requestAnimationFrame(() => {
-    overlay.style.opacity = "0";
-  });
-  window.setTimeout(() => overlay.remove(), 260);
-}
-
-interface Props {
-  option: ChartOption;
+export default function Chart(props: {
+  option: EChartsCoreOption;
   height: number;
   label: string;
   onClick?: (params: ChartClick) => void;
   crossfade?: boolean;
   replace?: boolean;
-}
-
-export function Chart(props: Props) {
+}) {
   let host!: HTMLDivElement;
   let chart: ECharts | null = null;
-  let gone = false;
 
   onMount(() => {
-    let starting = false;
-    const create = async () => {
-      if (chart || starting) return;
-      starting = true;
-      const { echarts } = await import("../charts/canvas.ts");
-      if (gone) return;
+    const create = () => {
+      if (chart) return;
       chart = echarts.init(host, null, { renderer: "canvas" });
       chart.on("click", (params) => props.onClick?.(params as ChartClick));
       chart.setOption(props.option);
     };
     const watcher = new IntersectionObserver(
-      (entries) => entries.some((entry) => entry.isIntersecting) && create(),
+      (entries) => entries.some((e) => e.isIntersecting) && create(),
       { rootMargin: "300px" },
     );
     watcher.observe(host);
@@ -68,7 +59,6 @@ export function Chart(props: Props) {
     });
     resizer.observe(host);
     onCleanup(() => {
-      gone = true;
       cancelAnimationFrame(frame);
       watcher.disconnect();
       resizer.disconnect();
@@ -81,12 +71,13 @@ export function Chart(props: Props) {
   createEffect(() => {
     const option = props.option;
     if (!chart) return;
-    // Merge, don't replace: a notMerge update tears down the series view and clears the canvas,
-    // which reads as a flicker on every option change. The option builders disable series
-    // animation; the treemap asks for a crossfade instead.
+    // Merge, don't replace: a notMerge update clears the canvas, which flickers on updates.
     const overlay = untrack(() => props.crossfade) ? capture(host) : null;
     chart.setOption(option, untrack(() => props.replace) ? { notMerge: true } : undefined);
-    if (overlay) release(overlay);
+    if (overlay) {
+      requestAnimationFrame(() => (overlay.style.opacity = "0"));
+      window.setTimeout(() => overlay.remove(), 260);
+    }
   });
 
   return (

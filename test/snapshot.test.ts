@@ -2,9 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { modelFromReport } from "../src/model/report.ts";
-import { badge } from "../src/snapshot/badge.ts";
+import { badge, BADGE_LABEL } from "../src/snapshot/badge.ts";
 import { renderPoster } from "../src/snapshot/poster.ts";
-import { POSTER } from "../src/strings.ts";
 import type { Model } from "../src/types.ts";
 
 const model = modelFromReport(
@@ -18,7 +17,7 @@ const withShare = (exact: number): Model => ({
 test("the badge shows the exact share of game functions", () => {
   const svg = badge(withShare(42));
   assert.match(svg, /^<svg [^>]*role="img"[^>]*aria-label="[^"]+: 42\.000%"/);
-  assert.ok(svg.includes(`>${POSTER.badge}</text>`));
+  assert.ok(svg.includes(`>${BADGE_LABEL}</text>`));
   assert.ok(svg.includes(">42.000%</text>"));
 });
 test("the poster escapes text from the report", () => {
