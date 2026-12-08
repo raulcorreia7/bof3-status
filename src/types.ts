@@ -4,7 +4,6 @@ import type { ReportSchema } from "./model/schema.ts";
 export type Status = "pure" | "nonmatching" | "open" | "object" | "assembly" | "asm";
 export type Tier = "object" | "assembly";
 export type Part = "game" | "sdk" | "hand";
-
 export type Report = z.output<typeof ReportSchema>;
 
 export interface Fn {
@@ -38,7 +37,6 @@ export interface Unit {
   address: number | null;
   bytes: number;
   matched: number;
-  matchedBytes: number;
   fuzzy: number;
   fuzzyReported: boolean;
   status: Status;
@@ -53,9 +51,7 @@ export interface Tally {
   count: number;
   bytes: number;
   done: number;
-  doneBytes: number;
   statuses: Record<Status, { functions: number; bytes: number }>;
-  percent: number;
   fuzzy: number;
 }
 
@@ -77,10 +73,9 @@ export interface Target {
   functions: Fn[];
   units: Unit[];
   game: Tally;
-  all: Tally;
 }
 
-export interface Group extends Tally {
+export interface Group {
   key: string;
   label: string;
   note: string;
@@ -96,22 +91,12 @@ export interface Library extends Tally {
   functions: Fn[];
 }
 
-export interface Quality {
-  exact: number;
-  inProgress: number;
-  notStarted: number;
-  hand: number;
-  handDone: number;
-  fuzzy: number;
-}
-
 export interface Model {
   source: NonNullable<Report["source"]> | null;
   code: Code;
   game: Tally;
   sdk: Tally;
   hand: Tally;
-  quality: Quality;
   groups: Group[];
   targets: Target[];
   targetById: Map<string, Target>;

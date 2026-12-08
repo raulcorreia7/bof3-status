@@ -1,14 +1,6 @@
-//   #fn/exe%2Fslus_004_22%2Ffunc_8015AD00                 the home page with a source file open
-//   #image/emi%2Fworld00%2Farea037%2F13                   an image page (its treemap)
-//   #image/emi%2Fworld00%2Farea037%2F13?fn=...            the same with a source file open
-//   #part/battle                                          a part of the game page
-//   #?q=cure&sort=size                                    the function search
-//   #map, #find, ...                                      a section of the home page
-//
-// Older links still open: #target/<id> is the image page, #group/<key> the part page.
+//   #fn/<unit>  #image/<id>  #part/<key>  #?q=...  #map|#find|... (legacy #target/ and #group/ redirect)
 
 export type View = { type: "home" } | { type: "image"; id: string } | { type: "part"; key: string };
-
 export type SortKey = "address" | "size" | "name" | "status";
 
 export interface Route {
@@ -37,24 +29,26 @@ export const HOME: Route = {
   dir: "asc",
 };
 
-const SORTS: SortKey[] = ["address", "size", "name", "status"];
-const oneOf = <T extends string>(options: readonly T[], value: string | null, fallback: T): T =>
-  options.find((option) => option === value) ?? fallback;
+const SORTS: readonly SortKey[] = ["address", "size", "name", "status"];
 
-export const SECTION_IDS = ["map", "overview", "find", "method", "parts", "sdk"] as const;
-export type SectionId = (typeof SECTION_IDS)[number];
-export const isSectionId = (value: string): value is SectionId =>
-  SECTION_IDS.some((id) => id === value);
+export const SECTIONS = [
+  { id: "map", title: "Parts of the game" },
+  { id: "overview", title: "How far along?" },
+  { id: "find", title: "Find a function" },
+  { id: "method", title: "How progress is measured" },
+  { id: "parts", title: "Explore the parts" },
+  { id: "sdk", title: "PsyQ SDK" },
+] as const;
+export type SectionId = (typeof SECTIONS)[number]["id"];
 
-export function sectionOfHash(hash: string): SectionId | null {
+export const sectionOfHash = (hash: string): SectionId | null => {
   const [path = ""] = hash.replace(/^#/, "").split("?");
-  return isSectionId(path) ? path : null;
-}
+  return SECTIONS.find((s) => s.id === path)?.id ?? null;
+};
 
 export function sectionHash(route: Route, section: string): string {
   const rest = formatHash({ ...route, view: HOME.view, fn: null });
-  const query = rest.includes("?") ? rest.slice(rest.indexOf("?")) : "";
-  return `#${section}${query}`;
+  return `#${section}${rest.includes("?") ? rest.slice(rest.indexOf("?")) : ""}`;
 }
 
 export const isLegacyPath = (hash: string): boolean => /^#(target|group)\//.test(hash);
@@ -78,43 +72,40 @@ export function parseHash(hash: string): Route {
     st: params.get("st") ?? "",
     part: params.get("part") ?? "",
     image: params.get("image") ?? "",
-    sort: oneOf(SORTS, params.get("sort"), HOME.sort),
+    sort: SORTS.find((s) => s === params.get("sort")) ?? HOME.sort,
     dir: params.get("dir") === "desc" ? "desc" : "asc",
   };
 }
 
-export function pagePath(view: View): string {
-  if (view.type === "image") return `image/${encodeURIComponent(view.id)}`;
-  if (view.type === "part") return `part/${encodeURIComponent(view.key)}`;
-  return "";
-}
+export const pagePath = (view: View): string =>
+  view.type === "image"
+    ? `image/${encodeURIComponent(view.id)}`
+    : view.type === "part"
+    ? `part/${encodeURIComponent(view.key)}`
+    : "";
 
 export function formatHash(route: Route): string {
   const params = new URLSearchParams();
   const page = pagePath(route.view);
   const path = page || (route.fn ? `fn/${encodeURIComponent(route.fn)}` : "");
-  if (page && route.fn) params.set("fn", route.fn);
-  if (route.fn && route.f) params.set("f", route.f);
-  if (route.q) params.set("q", route.q);
-  if (route.by !== HOME.by) params.set("by", route.by);
-  if (route.st) params.set("st", route.st);
-  if (route.part) params.set("part", route.part);
-  if (route.image) params.set("image", route.image);
-  if (route.sort !== HOME.sort) params.set("sort", route.sort);
-  if (route.dir !== HOME.dir) params.set("dir", route.dir);
+  const fields: [string, string | null | false][] = [
+    ["fn", page ? route.fn : false],
+    ["f", route.fn ? route.f : false],
+    ["q", route.q],
+    ["by", route.by !== HOME.by && route.by],
+    ["st", route.st],
+    ["part", route.part],
+    ["image", route.image],
+    ["sort", route.sort !== HOME.sort && route.sort],
+    ["dir", route.dir !== HOME.dir && route.dir],
+  ];
+  for (const [k, v] of fields) if (v) params.set(k, v);
   const query = params.toString();
   return path || query ? `#${path}${query ? `?${query}` : ""}` : "";
 }
 
-export interface Step {
-  route: Route;
-  hash: string;
-  newPage: boolean;
-}
-
-// A copy: the store adopts the objects it is given and later changes them in place, so a
-// shared constant such as HOME.view must never reach it.
-export function step(current: Route, patch: Partial<Route>, section?: string): Step {
+// A copy: the store mutates objects in place, so shared constants like HOME.view must never reach it.
+export function step(current: Route, patch: Partial<Route>, section?: string) {
   const route = structuredClone({ ...current, ...patch });
   const onHome = route.view.type === "home";
   if (section && onHome) route.fn = null;
@@ -127,6 +118,6 @@ export function step(current: Route, patch: Partial<Route>, section?: string): S
 
 export function hrefOf(route: Route, patch: Partial<Route>, section?: string): string {
   const next = { ...route, ...patch };
-  const hash = section && next.view.type === "home" ? sectionHash(next, section) : formatHash(next);
-  return hash || "#";
+  return (section && next.view.type === "home" ? sectionHash(next, section) : formatHash(next))
+    || "#";
 }

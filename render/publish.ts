@@ -14,7 +14,7 @@ const source = resolve(
 );
 if (!existsSync(source)) {
   console.error(
-    `No report at ${source}. Run "meson compile -C build/meson report" in decomp/, or pass the report file.`,
+    `No report at ${source}. Run "cmake --build build/cmake --target report" in decomp/, or pass the report file.`,
   );
   console.error(USAGE);
   process.exit(1);

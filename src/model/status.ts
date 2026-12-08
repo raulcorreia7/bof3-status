@@ -1,4 +1,3 @@
-import { STATUS_LABEL } from "../strings.ts";
 import type { Code, Fn, Status } from "../types.ts";
 
 interface StatusRow {
@@ -9,23 +8,22 @@ interface StatusRow {
 }
 
 export const statusProp = (key: string): string => `--st-${key.replaceAll("_", "-")}`;
-export const statusVar = (key: string): string => `var(${statusProp(key)})`;
 
-const row = (key: Status, doneIn: readonly Fn["type"][]): StatusRow => ({
+const row = (key: Status, label: string, doneIn: readonly Fn["type"][]): StatusRow => ({
   key,
-  label: STATUS_LABEL[key],
-  color: statusVar(key),
+  label,
+  color: `var(${statusProp(key)})`,
   doneIn,
 });
 
 export const STATUS_TABLE: readonly StatusRow[] = [
-  row("pure", ["game"]),
-  row("nonmatching", []),
-  row("open", []),
-  row("object", ["sdk"]),
-  row("asm", ["hand"]),
+  row("pure", "rebuilt in C", ["game"]),
+  row("nonmatching", "draft in C", []),
+  row("open", "not started", []),
+  row("object", "SDK, linked from PsyQ objects", ["sdk"]),
+  row("asm", "hand-written assembly", ["hand"]),
   // An SDK unit kept as assembly is the original PsyQ code, so it is matched too.
-  row("assembly", ["sdk"]),
+  row("assembly", "SDK, split assembly", ["sdk"]),
 ];
 
 export const STATUS = Object.fromEntries(STATUS_TABLE.map((entry) => [entry.key, entry])) as Record<

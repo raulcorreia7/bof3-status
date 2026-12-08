@@ -26,14 +26,14 @@ const schemeOf = (
   mode: Mode,
 ): Scheme => (mode === "auto" ? (dark().matches ? "dark" : "light") : mode);
 
-export function applyMode(mode: Mode): { scheme: Scheme; tokens: Tokens } {
+export function applyMode(mode: Mode): Tokens {
   const scheme = schemeOf(mode);
   const tokens = tokensFor(scheme);
   const root = document.documentElement;
   for (const [name, value] of Object.entries(cssVars(tokens))) root.style.setProperty(name, value);
   root.dataset.theme = scheme;
   root.style.colorScheme = scheme;
-  return { scheme, tokens };
+  return tokens;
 }
 
 export function watchSystemScheme(listener: () => void): () => void {

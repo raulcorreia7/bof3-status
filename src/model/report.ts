@@ -7,6 +7,7 @@ import type {
   Model,
   Part,
   Report,
+  Status,
   Tally,
   Target,
   Tier,
@@ -18,9 +19,7 @@ import { ReportSchema } from "./schema.ts";
 import { isDone, STATUS } from "./status.ts";
 
 type ReportUnit = Report["units"][number];
-type ReportFunction = ReportUnit["functions"][number];
 type Origin = { library: string; member: string; version: string | null; tier: Tier };
-type SdkInfo = NonNullable<ReportUnit["metadata"]["sdk"]>;
 
 const CATEGORY = { game: "game", sdk: "sdk", hand: "hand-asm" } as const;
 export const ASSEMBLY_LIBRARY = "assembly";
@@ -28,38 +27,25 @@ const PSYQ_OBJECT = /^toolchains\/psyq\/([^/]+)\/([^/]+)\//;
 const EXE_NAME: Record<string, string> = { slus_004_22: "SLUS_004.22", logo: "LOGO.EXE" };
 
 function tally(functions: Fn[]): Tally {
-  const zero = () => ({ functions: 0, bytes: 0 });
   const statuses: Tally["statuses"] = {
-    pure: zero(),
-    nonmatching: zero(),
-    open: zero(),
-    object: zero(),
-    assembly: zero(),
-    asm: zero(),
+    pure: { functions: 0, bytes: 0 },
+    nonmatching: { functions: 0, bytes: 0 },
+    open: { functions: 0, bytes: 0 },
+    object: { functions: 0, bytes: 0 },
+    assembly: { functions: 0, bytes: 0 },
+    asm: { functions: 0, bytes: 0 },
   };
   let bytes = 0;
   let done = 0;
-  let doneBytes = 0;
   let fuzzyBytes = 0;
   for (const fn of functions) {
     statuses[fn.status].functions += 1;
     statuses[fn.status].bytes += fn.bytes;
     bytes += fn.bytes;
     fuzzyBytes += (fn.fuzzy * fn.bytes) / 100;
-    if (isDone(fn)) {
-      done += 1;
-      doneBytes += fn.bytes;
-    }
+    if (isDone(fn)) done += 1;
   }
-  return {
-    count: functions.length,
-    bytes,
-    done,
-    doneBytes,
-    statuses,
-    percent: share(done, functions.length),
-    fuzzy: share(fuzzyBytes, bytes),
-  };
+  return { count: functions.length, bytes, done, statuses, fuzzy: share(fuzzyBytes, bytes) };
 }
 
 function targetName(id: string, archives: Map<string, number>): string {
@@ -67,8 +53,7 @@ function targetName(id: string, archives: Map<string, number>): string {
   if (parts[0] === "exe") return EXE_NAME[parts[1] ?? ""] ?? id;
   const archive = parts[2] ?? parts[1] ?? id;
   const name = `${archive.toUpperCase()}.EMI`;
-  const slot = parts[3];
-  return (archives.get(archive) ?? 1) > 1 && slot ? `${name} slot ${Number(slot)}` : name;
+  return (archives.get(archive) ?? 1) > 1 && parts[3] ? `${name} slot ${Number(parts[3])}` : name;
 }
 
 function addressOf(name: string): number | null {
@@ -84,29 +69,25 @@ export function unitTarget(name: string): string {
   return parts.slice(0, -1).join("/");
 }
 
-function statusOf(type: Part, tier: Tier | null, fuzzy: number): Fn["status"] {
-  if (type === "game") return fuzzy === 100 ? "pure" : fuzzy > 0 ? "nonmatching" : "open";
-  if (type === "hand") return fuzzy === 100 ? "asm" : "assembly";
-  return tier === "object" ? "object" : "assembly";
-}
+const statusOf = (type: Part, tier: Tier | null, fuzzy: number): Status =>
+  type === "game"
+    ? (fuzzy === 100 ? "pure" : fuzzy > 0 ? "nonmatching" : "open")
+    : type === "hand"
+    ? (fuzzy === 100 ? "asm" : "assembly")
+    : (tier === "object" ? "object" : "assembly");
 
-function unitStatus(type: Part, functions: Fn[], matched: number, tier: Tier | null): Fn["status"] {
-  if (type === "game") {
-    return functions.length > 0 && matched === functions.length
+const unitStatus = (type: Part, fns: Fn[], matched: number, tier: Tier | null): Status =>
+  type === "game"
+    ? (fns.length > 0 && matched === fns.length
       ? "pure"
-      : matched > 0 || functions.some((fn) => fn.status === "nonmatching")
+      : matched > 0 || fns.some((fn) => fn.status === "nonmatching")
       ? "nonmatching"
-      : "open";
-  }
-  if (type === "hand") {
-    return functions.length > 0 && matched === functions.length
-      ? "asm"
-      : "assembly";
-  }
-  return tier === "object" ? "object" : "assembly";
-}
+      : "open")
+    : type === "hand"
+    ? (fns.length > 0 && matched === fns.length ? "asm" : "assembly")
+    : (tier === "object" ? "object" : "assembly");
 
-function sdkOrigin(source: string, info: SdkInfo | undefined): Origin {
+function sdkOrigin(source: string, info: ReportUnit["metadata"]["sdk"]): Origin {
   const found = PSYQ_OBJECT.exec(source);
   const version = found?.[1] ?? null;
   if (info) {
@@ -122,111 +103,81 @@ function sdkOrigin(source: string, info: SdkInfo | undefined): Origin {
     : { library: ASSEMBLY_LIBRARY, member: "", version: null, tier: "assembly" };
 }
 
-const category = (report: Report, id: string): Report["categories"][number] => {
-  const found = report.categories.find((entry) => entry.id === id);
-  if (!found) throw new Error(`report.json has no ${id} category`);
-  return found;
-};
-
-const measured = (functions: Fn[], source: Report["categories"][number]): Tally => ({
-  ...tally(functions),
-  fuzzy: source.measures.fuzzy_match_percent ?? 0,
-});
-
-function buildFunction(
-  fn: ReportFunction,
-  unit: Unit,
-  target: Target,
-  type: Part,
-  origin: Origin | null,
-): Fn {
-  const address = addressOf(fn.name);
-  const fuzzy = fn.fuzzy_match_percent ?? 0;
-  const status = statusOf(type, origin?.tier ?? null, fuzzy);
-  const result: Fn = {
-    id: `${unit.id}#${fn.name}`,
-    unit: unit.id,
-    target: target.id,
-    addr: address === null ? "" : hex(address),
-    address,
-    offset: Number(fn.address ?? 0),
-    name: fn.name,
-    bytes: fn.size ?? 0,
-    fuzzy,
-    fuzzyReported: fn.fuzzy_match_percent !== undefined,
-    status,
-    type,
-    key: "",
-    library: origin?.library,
-    member: origin?.member,
-    tier: origin?.tier,
-    version: origin?.version ?? null,
-  };
-  result.key = [
-    result.id,
-    result.addr,
-    fn.name,
-    status,
-    STATUS[status].label,
-    target.name,
-    type,
-    unit.name,
-    origin?.library ?? "",
-    origin?.version ?? "",
-  ].join(" ").toLowerCase();
-  return result;
-}
-
 function buildUnit(unit: ReportUnit, target: Target): Unit {
   const part = unit.metadata.progress_categories?.[0] ?? "";
-  const type = (Object.keys(CATEGORY) as (keyof typeof CATEGORY)[]).find((key) =>
-    CATEGORY[key] === part
-  );
+  const type = (Object.keys(CATEGORY) as Part[]).find((k) => CATEGORY[k] === part);
   if (!type) throw new Error(`report unit ${unit.name} has unknown category ${part || "(none)"}`);
   const source = unit.metadata.source_path ?? "";
   const origin = type === "sdk" ? sdkOrigin(source, unit.metadata.sdk) : null;
   const stem = unit.name.slice(target.id.length + 1);
-  const result: Unit = {
+  const unitName = type === "sdk" ? stem : source || stem;
+
+  const functions: Fn[] = unit.functions.map((fn) => {
+    const address = addressOf(fn.name);
+    const addr = address === null ? "" : hex(address);
+    const fuzzy = fn.fuzzy_match_percent ?? 0;
+    const status = statusOf(type, origin?.tier ?? null, fuzzy);
+    const id = `${unit.name}#${fn.name}`;
+    return {
+      id,
+      unit: unit.name,
+      target: target.id,
+      addr,
+      address,
+      offset: Number(fn.address ?? 0),
+      name: fn.name,
+      bytes: fn.size ?? 0,
+      fuzzy,
+      fuzzyReported: fn.fuzzy_match_percent !== undefined,
+      status,
+      type,
+      key: [
+        id,
+        addr,
+        fn.name,
+        status,
+        STATUS[status].label,
+        target.name,
+        type,
+        unitName,
+        origin?.library ?? "",
+        origin?.version ?? "",
+      ].join(" ").toLowerCase(),
+      library: origin?.library,
+      member: origin?.member,
+      tier: origin?.tier,
+      version: origin?.version ?? null,
+    };
+  }).sort((a, b) =>
+    a.offset - b.offset || (a.address ?? 0) - (b.address ?? 0) || a.name.localeCompare(b.name)
+  );
+
+  const bytes = functions.reduce((s, fn) => s + fn.bytes, 0);
+  const matched = functions.filter(isDone).length;
+  let address = addressOf(unit.name);
+  if (address === null) {
+    const named = functions.find((fn) => fn.address !== null);
+    if (named?.address != null) address = named.address - named.offset;
+  }
+  return {
     id: unit.name,
     target: target.id,
-    name: type === "sdk" ? stem : source || stem,
+    name: unitName,
     source: source || null,
     type,
-    addr: "",
-    address: null,
-    bytes: 0,
-    matched: 0,
-    matchedBytes: 0,
-    fuzzy: 0,
-    fuzzyReported: false,
-    status: "open",
-    functions: [],
+    addr: address === null ? "" : hex(address),
+    address,
+    bytes,
+    matched,
+    fuzzy: share(functions.reduce((s, fn) => s + (fn.fuzzy * fn.bytes) / 100, 0), bytes),
+    fuzzyReported: functions.some((fn) => fn.fuzzyReported),
+    status: unitStatus(type, functions, matched, origin?.tier ?? null),
+    functions,
     library: origin?.library,
     member: origin?.member,
     tier: origin?.tier,
     version: origin?.version ?? null,
   };
-  result.functions = unit.functions.map((fn) => buildFunction(fn, result, target, type, origin));
-  result.functions.sort((a, b) =>
-    a.offset - b.offset || (a.address ?? 0) - (b.address ?? 0) || a.name.localeCompare(b.name)
-  );
-  result.bytes = result.functions.reduce((sum, fn) => sum + fn.bytes, 0);
-  result.matched = result.functions.filter(isDone).length;
-  result.matchedBytes = result.functions.filter(isDone).reduce((sum, fn) => sum + fn.bytes, 0);
-  result.fuzzy = share(
-    result.functions.reduce((sum, fn) => sum + (fn.fuzzy * fn.bytes) / 100, 0),
-    result.bytes,
-  );
-  result.fuzzyReported = result.functions.some((fn) => fn.fuzzyReported);
-  let address = addressOf(unit.name);
-  if (address === null) {
-    const named = result.functions.find((fn) => fn.address !== null);
-    if (named && named.address !== null) address = named.address - named.offset;
-  }
-  result.address = address;
-  result.addr = address === null ? "" : hex(address);
-  result.status = unitStatus(type, result.functions, result.matched, origin?.tier ?? null);
-  return result;
 }
 
 function buildLibraries(functions: Fn[]): Library[] {
@@ -259,46 +210,50 @@ function buildLibraries(functions: Fn[]): Library[] {
     });
 }
 
-const addCode = (items: Code[]): Code =>
-  items.reduce(
-    (sum, code) => ({
-      functions: sum.functions + code.functions,
-      exact: sum.exact + code.exact,
-      draft: sum.draft + code.draft,
-      bytes: sum.bytes + code.bytes,
-      exactBytes: sum.exactBytes + code.exactBytes,
-      draftBytes: sum.draftBytes + code.draftBytes,
-    }),
-    { functions: 0, exact: 0, draft: 0, bytes: 0, exactBytes: 0, draftBytes: 0 },
-  );
-
-function parse<T>(name: string, schema: z.ZodMiniType<T>, value: unknown): T {
-  const result = schema.safeParse(value);
-  if (!result.success) {
-    throw new Error(`${name} does not have the expected shape: ${z.prettifyError(result.error)}`);
+const addCode = (items: Code[]): Code => {
+  const sum: Code = { functions: 0, exact: 0, draft: 0, bytes: 0, exactBytes: 0, draftBytes: 0 };
+  for (const c of items) {
+    sum.functions += c.functions;
+    sum.exact += c.exact;
+    sum.draft += c.draft;
+    sum.bytes += c.bytes;
+    sum.exactBytes += c.exactBytes;
+    sum.draftBytes += c.draftBytes;
   }
-  return result.data;
-}
+  return sum;
+};
 
-export const modelFromReport = (file: unknown): Model =>
-  buildModel(parse("report.json", ReportSchema, file));
-
-function buildModel(report: Report): Model {
+export function modelFromReport(file: unknown): Model {
+  const parsed = ReportSchema.safeParse(file);
+  if (!parsed.success) {
+    throw new Error(
+      `report.json does not have the expected shape: ${z.prettifyError(parsed.error)}`,
+    );
+  }
+  const report = parsed.data;
   if (report.version !== undefined && report.version !== 2) {
     throw new Error(`unsupported report.json version ${report.version}`);
   }
-  const gameSource = category(report, CATEGORY.game);
-  const sdkSource = category(report, CATEGORY.sdk);
-  const handSource = category(report, CATEGORY.hand);
+  const cat = (id: string) => {
+    const found = report.categories.find((entry) => entry.id === id);
+    if (!found) throw new Error(`report.json has no ${id} category`);
+    return found.measures.fuzzy_match_percent ?? 0;
+  };
+  const [gameFuzzy, sdkFuzzy, handFuzzy] = [
+    cat(CATEGORY.game),
+    cat(CATEGORY.sdk),
+    cat(CATEGORY.hand),
+  ];
 
-  const ids = [...new Set(report.units.map((unit) => unitTarget(unit.name)))].sort((a, b) =>
+  const ids = [...new Set(report.units.map((u) => unitTarget(u.name)))].sort((a, b) =>
     a.localeCompare(b)
   );
   const archives = new Map<string, number>();
   for (const id of ids) {
-    if (!id.startsWith("emi/")) continue;
-    const archive = id.split("/")[2] ?? "";
-    archives.set(archive, (archives.get(archive) ?? 0) + 1);
+    if (id.startsWith("emi/")) {
+      const archive = id.split("/")[2] ?? "";
+      archives.set(archive, (archives.get(archive) ?? 0) + 1);
+    }
   }
   const targets: Target[] = ids.map((id) => {
     const group = groupKey(id);
@@ -311,10 +266,9 @@ function buildModel(report: Report): Model {
       functions: [],
       units: [],
       game: tally([]),
-      all: tally([]),
     };
   });
-  const targetById = new Map(targets.map((target) => [target.id, target]));
+  const targetById = new Map(targets.map((t) => [t.id, t]));
 
   for (const unit of report.units) {
     const target = targetById.get(unitTarget(unit.name));
@@ -325,69 +279,48 @@ function buildModel(report: Report): Model {
   }
 
   for (const target of targets) {
-    target.functions.sort((a, b) => {
-      if (a.address === null) {
-        return b.address === null
-          ? a.unit.localeCompare(b.unit) || a.offset - b.offset
-          : 1;
-      }
-      if (b.address === null) return -1;
-      return a.address - b.address || a.offset - b.offset;
-    });
-    target.units.sort((a, b) => {
-      if (a.address === null) return b.address === null ? a.name.localeCompare(b.name) : 1;
-      if (b.address === null) return -1;
-      return a.address - b.address || a.name.localeCompare(b.name);
-    });
+    target.functions.sort((a, b) =>
+      a.address === null
+        ? (b.address === null ? a.unit.localeCompare(b.unit) || a.offset - b.offset : 1)
+        : b.address === null
+        ? -1
+        : a.address - b.address || a.offset - b.offset
+    );
+    target.units.sort((a, b) =>
+      a.address === null
+        ? (b.address === null ? a.name.localeCompare(b.name) : 1)
+        : b.address === null
+        ? -1
+        : a.address - b.address || a.name.localeCompare(b.name)
+    );
     target.game = tally(target.functions.filter((fn) => fn.type === "game"));
-    target.all = tally(target.functions);
     target.code = {
       functions: target.game.count,
       exact: target.game.done,
       draft: target.game.statuses.nonmatching.functions,
       bytes: target.game.bytes,
-      exactBytes: target.game.doneBytes,
+      exactBytes: target.game.statuses.pure.bytes,
       draftBytes: target.game.statuses.nonmatching.bytes,
     };
   }
 
-  const functions = targets.flatMap((target) => target.functions);
-  const units = targets.flatMap((target) => target.units);
-  const unitById = new Map(units.map((unit) => [unit.id, unit]));
-  const bySize = (a: Target, b: Target) =>
-    b.code.bytes - a.code.bytes || a.name.localeCompare(b.name);
-  const groups: Group[] = [...new Set(targets.map((target) => target.group))]
+  const functions = targets.flatMap((t) => t.functions);
+  const unitById = new Map(targets.flatMap((t) => t.units).map((u) => [u.id, u]));
+  const groups: Group[] = [...new Set(targets.map((t) => t.group))]
     .map((key) => {
-      const members = targets.filter((target) => target.group === key).sort(bySize);
-      const game = members.flatMap((target) => target.functions.filter((fn) => fn.type === "game"));
-      return {
-        ...describeGroup(key),
-        targets: members,
-        code: addCode(members.map((target) => target.code)),
-        ...tally(game),
-      };
+      const members = targets
+        .filter((t) => t.group === key)
+        .sort((a, b) => b.code.bytes - a.code.bytes || a.name.localeCompare(b.name));
+      return { ...describeGroup(key), targets: members, code: addCode(members.map((t) => t.code)) };
     })
     .sort(compareGroups);
-  for (const group of groups) for (const target of group.targets) target.groupLabel = group.label;
 
-  const game = measured(functions.filter((fn) => fn.type === "game"), gameSource);
-  const sdk = measured(functions.filter((fn) => fn.type === "sdk"), sdkSource);
-  const hand = measured(functions.filter((fn) => fn.type === "hand"), handSource);
-  const code = addCode(targets.map((target) => target.code));
   return {
     source: report.source ?? null,
-    code,
-    game,
-    sdk,
-    hand,
-    quality: {
-      exact: code.exact,
-      inProgress: code.draft,
-      notStarted: code.functions - code.exact - code.draft,
-      hand: hand.count,
-      handDone: hand.done,
-      fuzzy: game.fuzzy,
-    },
+    code: addCode(targets.map((t) => t.code)),
+    game: { ...tally(functions.filter((fn) => fn.type === "game")), fuzzy: gameFuzzy },
+    sdk: { ...tally(functions.filter((fn) => fn.type === "sdk")), fuzzy: sdkFuzzy },
+    hand: { ...tally(functions.filter((fn) => fn.type === "hand")), fuzzy: handFuzzy },
     groups,
     targets,
     targetById,

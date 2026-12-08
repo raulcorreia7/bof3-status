@@ -1,138 +1,72 @@
-import { type Accessor, createSignal, For, onCleanup, Show } from "solid-js";
+import { createMemo, For, onCleanup, Show } from "solid-js";
+import { browse, PAGE_STEP } from "../model/browse.ts";
+import { bytes, number, plural } from "../model/format.ts";
 import type { SortKey } from "../model/route.ts";
+import { STATUS } from "../model/status.ts";
 import { usePage } from "../state.ts";
-import { BROWSER } from "../strings.ts";
-import type { Views } from "../viewtypes.ts";
-import { Meter, Parts, StatusKey } from "./ui.tsx";
+import { gameMapRoute, Jump, StatusChip, useCopyLink } from "./ui.tsx";
 
-const SEARCH_PAUSE_MS = 150;
+const COLUMNS: readonly { label: string; align?: "r"; sort?: SortKey }[] = [
+  { label: "Function", sort: "name" },
+  { label: "Status", sort: "status" },
+  { label: "Size", align: "r", sort: "size" },
+  { label: "Image" },
+  { label: "Address", sort: "address" },
+];
 
-type Props<K extends keyof Views> = { data: Accessor<Views[K]> };
+const FilterSelect = (props: {
+  label: string;
+  all: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) => (
+  <label class="flex items-center gap-1.5 text-sm">
+    <span class="text-mute">{props.label}</span>
+    <select
+      class="rounded-md border border-line bg-card px-2 py-1.5 text-sm text-ink"
+      value={props.value}
+      onChange={(e) => props.onChange(e.currentTarget.value)}
+    >
+      <option value="">{props.all}</option>
+      <For each={props.options}>{(o) => <option value={o.value}>{o.label}</option>}</For>
+    </select>
+  </label>
+);
 
-const input = "rounded-md border border-line bg-card px-2.5 py-1.5 text-ink";
-const select = "rounded-md border border-line bg-card px-2 py-1.5 text-sm text-ink";
-
-export function Cards(props: Props<"cards">) {
-  return (
-    <div class="mt-2.5 grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-4">
-      <For each={props.data().cards}>
-        {(card) => (
-          <div class="card" data-card={card.id}>
-            <div class="text-sm">{card.title}</div>
-            <div
-              class="text-4xl leading-tight font-bold tabular-nums"
-              style={{ color: card.color }}
-            >
-              {card.big}
-            </div>
-            <div class="text-sm text-mute">{card.sub}</div>
-          </div>
-        )}
-      </For>
-    </div>
-  );
-}
-
-export function Meters(props: Props<"meters"> & { hideKey?: boolean }) {
-  return (
-    <>
-      <Show when={!props.hideKey && props.data().key}>{(key) => <StatusKey items={key()} />}</Show>
-      <For each={props.data().rows}>
-        {(row) => (
-          <>
-            <Show when={row.label}>
-              <div class="mt-3 text-sm text-mute">{row.label}</div>
-            </Show>
-            <Meter row={row} class="mt-1 mb-3 h-3.5" />
-          </>
-        )}
-      </For>
-    </>
-  );
-}
-
-export function Text(props: Props<"text">) {
-  return (
-    <For each={props.data().paragraphs}>
-      {(paragraph) => (
-        <p class="my-1 text-sm">
-          <Show when={paragraph.label}>
-            <b>{paragraph.label}</b>
-            {" "}
-          </Show>
-          {paragraph.text}
-        </p>
-      )}
-    </For>
-  );
-}
-
-export function Filters(props: Props<"filters">) {
+export function FunctionSearch() {
   const page = usePage();
+  const { copied, copy } = useCopyLink();
   let pause = 0;
-  const search = (text: string) => {
-    window.clearTimeout(pause);
-    pause = window.setTimeout(() => page.go({ q: text }, true), SEARCH_PAUSE_MS);
-  };
   onCleanup(() => window.clearTimeout(pause));
-  return (
-    <div class="mt-1">
-      <p class="mb-2 text-sm text-mute">{props.data().search.hint}</p>
-      <div class="flex flex-wrap items-center gap-2">
-        <input
-          type="search"
-          class={`${input} w-full max-w-90`}
-          placeholder={props.data().search.placeholder}
-          aria-label={props.data().search.label}
-          autocomplete="off"
-          value={page.route.q}
-          onInput={(event) => search(event.currentTarget.value)}
-        />
-        <label class="flex items-center gap-1.5 text-sm">
-          <span class="text-mute">{BROWSER.filters.status}</span>
-          <select
-            class={select}
-            value={page.route.st}
-            onChange={(event) => page.go({ st: event.currentTarget.value }, true)}
-          >
-            <For each={props.data().statuses}>
-              {(option) => <option value={option.value}>{option.label}</option>}
-            </For>
-          </select>
-        </label>
-        <label class="flex items-center gap-1.5 text-sm">
-          <span class="text-mute">{BROWSER.filters.part}</span>
-          <select
-            class={select}
-            value={page.route.part}
-            onChange={(event) => page.go({ part: event.currentTarget.value }, true)}
-          >
-            <For each={props.data().parts}>
-              {(option) => <option value={option.value}>{option.label}</option>}
-            </For>
-          </select>
-        </label>
-        <label class="flex items-center gap-1.5 text-sm">
-          <span class="text-mute">{BROWSER.filters.image}</span>
-          <select
-            class={select}
-            value={page.route.image}
-            onChange={(event) => page.go({ image: event.currentTarget.value }, true)}
-          >
-            <For each={props.data().images}>
-              {(option) => <option value={option.value}>{option.label}</option>}
-            </For>
-          </select>
-        </label>
-      </div>
-    </div>
-  );
-}
 
-export function Table(props: Props<"table">) {
-  const page = usePage();
-  const [copied, setCopied] = createSignal(false);
-  const selected = () => page.route.fn;
+  const statusOpts = (["pure", "nonmatching", "open"] as const).map((k) => ({
+    value: k,
+    label: STATUS[k].label,
+  }));
+  const partOpts = createMemo(() =>
+    page.model.groups.filter((g) => g.code.functions).map((g) => ({ value: g.key, label: g.label }))
+  );
+  const imageOpts = createMemo(() =>
+    page.model.targets
+      .filter((t) => t.code.functions)
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((t) => ({ value: t.id, label: t.name }))
+  );
+
+  const active = () => !!(page.route.q || page.route.st || page.route.part || page.route.image);
+  const found = createMemo(() => (active() ? browse(page.model, page.route) : []));
+  const rows = () => found().slice(0, page.limit);
+
+  const message = () => {
+    if (!active()) return "";
+    const n = found().length;
+    if (!n) return "No function matches. Try fewer words or other filters.";
+    return n > page.limit
+      ? `Showing ${number(page.limit)} of ${plural(n, "function")}.`
+      : `${plural(n, "function")}.`;
+  };
+
   const sortBy = (sort: SortKey) =>
     page.go(
       page.route.sort === sort
@@ -140,84 +74,115 @@ export function Table(props: Props<"table">) {
         : { sort, dir: sort === "size" ? "desc" : "asc" },
       true,
     );
-  const arrow = (
-    sort?: SortKey,
-  ) => (sort && page.route.sort === sort ? (page.route.dir === "asc" ? " ▲" : " ▼") : "");
-  const ariaSort = (
-    sort?: SortKey,
-  ) => (sort
-    ? (page.route.sort === sort ? (page.route.dir === "asc" ? "ascending" : "descending") : "none")
-    : undefined);
-  const align = (column: { align?: "r" }) => (column.align ? "text-right" : "text-left");
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* clipboard blocked: the address bar still holds the link */
-    }
-  };
+
   return (
     <>
+      <div class="mt-1">
+        <p class="mb-2 text-sm text-mute">Searches game functions by name, address or status.</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            type="search"
+            class="w-full max-w-90 rounded-md border border-line bg-card px-2.5 py-1.5 text-ink"
+            placeholder="Name, address or status"
+            aria-label="Search game functions"
+            autocomplete="off"
+            value={page.route.q}
+            onInput={(e) => {
+              const q = e.currentTarget.value;
+              window.clearTimeout(pause);
+              pause = window.setTimeout(() => page.go({ q }, true), 150);
+            }}
+          />
+          <FilterSelect
+            label="Status"
+            all="All statuses"
+            value={page.route.st}
+            options={statusOpts}
+            onChange={(st) => page.go({ st }, true)}
+          />
+          <FilterSelect
+            label="Part of the game"
+            all="All parts"
+            value={page.route.part}
+            options={partOpts()}
+            onChange={(part) => page.go({ part }, true)}
+          />
+          <FilterSelect
+            label="Image"
+            all="All images"
+            value={page.route.image}
+            options={imageOpts()}
+            onChange={(image) => page.go({ image }, true)}
+          />
+        </div>
+      </div>
+
       <div class="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1">
-        <p class="text-sm text-mute" id="count" aria-live="polite">
-          {props.data().message}
-        </p>
-        <Show when={props.data().rows.length}>
+        <p class="text-sm text-mute" id="count" aria-live="polite">{message()}</p>
+        <Show when={rows().length}>
           <button type="button" class="link text-sm" onClick={copy}>
-            {copied() ? BROWSER.copied : BROWSER.share}
+            {copied() ? "Link copied" : "Copy link"}
           </button>
         </Show>
       </div>
-      <Show when={props.data().rows.length}>
+
+      <Show when={rows().length}>
         <div class="mt-2 max-h-[70vh] overflow-y-auto rounded-md border border-line bg-card">
           <table class="function-table w-full border-collapse text-sm tabular-nums">
             <thead>
               <tr>
-                <For each={props.data().columns}>
-                  {(column) => (
+                <For each={COLUMNS}>
+                  {(col) => (
                     <th
                       class={`sticky top-0 border-b border-line bg-card px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-mute ${
-                        align(column)
+                        col.align ? "text-right" : "text-left"
                       }`}
-                      aria-sort={ariaSort(column.sort)}
+                      aria-sort={col.sort
+                        ? (page.route.sort === col.sort
+                          ? (page.route.dir === "asc" ? "ascending" : "descending")
+                          : "none")
+                        : undefined}
                     >
-                      {column.sort
+                      {col.sort
                         ? (
                           <button
                             type="button"
                             class="cursor-pointer"
-                            onClick={() => sortBy(column.sort!)}
+                            onClick={() => sortBy(col.sort!)}
                           >
-                            {column.label}
-                            {arrow(column.sort)}
+                            {col.label}
+                            {page.route.sort === col.sort
+                              ? (page.route.dir === "asc" ? " ▲" : " ▼")
+                              : ""}
                           </button>
                         )
-                        : (
-                          column.label
-                        )}
+                        : col.label}
                     </th>
                   )}
                 </For>
               </tr>
             </thead>
             <tbody class="divide-y divide-line">
-              <For each={props.data().rows}>
-                {(row) => (
-                  <tr class={row.id === selected() ? "bg-track" : ""} data-fn={row.id}>
-                    <For each={row.cells}>
-                      {(cell, index) => (
-                        <td
-                          data-label={props.data().columns[index()]?.label}
-                          class={`px-3 py-1.5 whitespace-nowrap ${
-                            align(props.data().columns[index()] ?? {})
-                          }`}
-                        >
-                          <Parts parts={cell} />
-                        </td>
-                      )}
-                    </For>
+              <For each={rows()}>
+                {(fn) => (
+                  <tr class={fn.unit === page.route.fn ? "bg-track" : ""} data-fn={fn.unit}>
+                    <td data-label="Function" class="px-3 py-1.5 text-left whitespace-nowrap">
+                      <Jump to={{ fn: fn.unit, f: fn.id }}>{fn.name}</Jump>
+                    </td>
+                    <td data-label="Status" class="px-3 py-1.5 text-left whitespace-nowrap">
+                      <StatusChip status={fn.status} />
+                    </td>
+                    <td data-label="Size" class="px-3 py-1.5 text-right whitespace-nowrap">
+                      {bytes(fn.bytes)}
+                    </td>
+                    <td data-label="Image" class="px-3 py-1.5 text-left whitespace-nowrap">
+                      <Jump to={gameMapRoute({ type: "image", id: fn.target })}>
+                        {page.model.targetById.get(fn.target)?.name ?? ""}
+                      </Jump>
+                    </td>
+                    <td data-label="Address" class="px-3 py-1.5 text-left whitespace-nowrap">
+                      <code>{fn.addr || "-"}</code>
+                    </td>
                   </tr>
                 )}
               </For>
@@ -225,12 +190,11 @@ export function Table(props: Props<"table">) {
           </table>
         </div>
       </Show>
-      <Show when={props.data().more}>
-        {(more) => (
-          <button type="button" class="btn mt-2.5 text-accent" onClick={page.showMore}>
-            {more()}
-          </button>
-        )}
+
+      <Show when={found().length > page.limit}>
+        <button type="button" class="btn mt-2.5 text-accent" onClick={page.showMore}>
+          {`Show ${number(PAGE_STEP)} more`}
+        </button>
       </Show>
     </>
   );
