@@ -29,6 +29,8 @@ function capture(host: HTMLDivElement): HTMLCanvasElement | null {
   return overlay;
 }
 
+// Builders must set `animation: false` on the series (treemap ignores the top-level flag and runs a 900 ms update).
+// Label formatters must not read the layout back, or the first paint drops labels.
 export default function Chart(props: {
   option: EChartsCoreOption;
   height: number;

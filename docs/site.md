@@ -1,44 +1,7 @@
 # Site internals
 
-`data/report.json` is the only input: the objdiff report that bof3-decomp writes ([Publish](../README.md#publish)).
-`src/model/schema.ts` holds its Zod schema, limited to the fields the page reads. `modelFromReport`
-(`src/model/report.ts`) checks the file, so a changed shape fails with the file and field named, then
-builds the model (`src/types.ts`) that the views draw. No view reads the JSON.
-
-The home page shows a treemap of game parts or images beside one PsyQ SDK group, then game-code totals, function search and the parts list. An image block is sized by code bytes and shaded grey to green by the share rebuilt in C. A part opens its images, an image opens its function treemap. The search finds a function by name, address or status.
-
-## How the page is built
-
-- `src/views/App.tsx` lists the home page sections (`SECTIONS` in `src/model/route.ts`). Views read `Model` directly without an intermediate selector or DTO layer.
-- The route names a page (home, a part, an image) and, apart from it, the source file open in the side panel (`src/views/Inspector.tsx`).
-- Links are `Jump` (`src/views/ui.tsx`): a real `href`; a plain click calls `go`, which pushes the route and starts the page at the top or scrolls to the named section.
-- State is in `src/state.ts`: a Solid store for the route, the theme and the table's row limit. The route moves through the pure `step` in `src/model/route.ts`; `src/browser.ts` holds the history, hashchange, scroll and resize side effects. `go` copies what it stores because the store changes objects in place.
-- `src/views/Chart.tsx` keeps one ECharts instance per chart. Option updates merge; a treemap replaces its data and crossfades for 180 ms (`prefers-reduced-motion` turns it off). Builders set `animation: false` on the series, because the treemap series otherwise runs a 900 ms update that ignores the top-level flag. A label formatter must not read the layout back, or the first paint has no labels. Only the treemap and tooltip parts load; bars are plain DOM.
-- Styling is Tailwind CSS v4. `src/styles/app.css` maps the theme tokens to Tailwind colors and holds the shared classes (`card`, `btn`, `link`, `bar`). Status colors are inline custom properties (`var(--st-pure)`).
-- `src/model/`, `src/charts/` and `src/snapshot/` know nothing about the framework; the picture and the page share them.
-
-## Add or change things
-
-- Add, remove or reorder a section: `SECTIONS` in `src/model/route.ts` and `Sections` in `src/views/App.tsx`.
-- Add a view: A component in `src/views/`, rendered from `Sections`.
-- Add a status: A row in `STATUS_TABLE` (`src/model/status.ts`) and its colors in `src/theme/tokens.ts`.
-- Add or reshape a part of the game: `GROUPS` and `GROUP_RULES` in `src/model/groups.ts` (id pattern to group; `tiles` for a tile grid). A target no rule matches is `other`.
-- Change the data shape: `src/model/schema.ts` and `src/model/report.ts`, then publish a matching `data/report.json`.
-
-Links: `#fn/exe%2Fslus_004_22%2Flz77_decode_begin` (a source file open on the home page), `#image/emi%2Fworld00%2Farea037%2F13` (`?fn=` opens a file beside it), `#part/battle`, `#map` (a home section). Old `#target/...` and `#group/...` links redirect. The function list takes `q`, `st`, `part`, `image`, `sort` and `dir`.
+`data/report.json` is the only input: the `objdiff` report version 2 from `bof3-decomp` ([Publish](../README.md#publish)). `src/model/report.ts` validates it with `src/model/schema.ts` and builds `Model` (`src/types.ts`). Views read `Model` directly and never import `data/report.json`; `src/model/`, `src/charts/`, and `src/snapshot/` stay framework-free (both enforced by `test/layers.test.ts`).
 
 ## Data file
 
-`report.json` is objdiff-cli's report version 2: `version`, `categories` (`id`, `name`, `measures`) and `units`. A unit is a source file with a `name` (`<image>/<source stem>`), a `functions` array and `metadata` (`source_path`, `progress_categories`: `game`, `sdk` or `hand-asm`; for SDK units `sdk`: `library`, `member`, `linkage` of `object`, `split-assembly` or `assembly`). Each function has a `name`, a `size`, an `address` offset in the file and, when measured, a `fuzzy_match_percent`.
-
-The image comes from the unit name: `exe/<name>` for the main executables, `emi/<family>/<archive>/<slot>` for overlays. Images with no units do not appear. Treemaps show SDK units as one neutral "PsyQ SDK (linked)" group per executable, by library, outside every progress figure.
-
-- game, fuzzy 100: `pure` (rebuilt in C)
-- game, fuzzy above 0 but below 100: `nonmatching` (draft in C)
-- game, no fuzzy match: `open` (not started: original assembly, also a C file that only includes it with `INCLUDE_ASM`)
-- sdk, `linkage` is `object`: `object` (linked from a PsyQ object)
-- sdk, `linkage` is `split-assembly` or `assembly`: `assembly` (SDK, split assembly; matched when its fuzzy match is 100)
-- hand-asm, fuzzy 100: `asm`
-- hand-asm, otherwise: `assembly`
-
-A function is matched only at `fuzzy_match_percent` 100; a complete unit can still hold a function below 100. The adapter counts functions, matched functions and both byte totals from `units[].functions`, so the headline, images, parts and treemap agree with the category measures (`total_functions`, `matched_functions`, `total_code`, `matched_code`).
+A unit name is `<image>/<source stem>` (`exe/<name>` or `emi/<family>/<archive>/<slot>`). A function counts as matched only at `fuzzy_match_percent` 100; SDK units and hand-written assembly stay out of game-code totals (`src/model/status.ts`, `src/model/groups.ts`).
