@@ -17,7 +17,7 @@ const row = (key: Status, label: string, doneIn: readonly Fn["type"][]): StatusR
 });
 
 export const STATUS_TABLE: readonly StatusRow[] = [
-  row("pure", "rebuilt in C", ["game"]),
+  row("pure", "rebuilt in C", ["game", "sdk"]),
   row("nonmatching", "draft in C", []),
   row("open", "not started", []),
   row("object", "SDK, linked from PsyQ objects", ["sdk"]),

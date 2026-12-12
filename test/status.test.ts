@@ -44,6 +44,11 @@ const report = {
       member: "b",
       linkage: "split-assembly",
     }),
+    unit("exe/slus_004_22/psyq_c", "sdk", [fn("func_80030010", "8", 100)], {
+      library: "libspu",
+      member: "c",
+      linkage: "matching-c",
+    }),
   ],
 };
 
@@ -55,7 +60,11 @@ test("a function's status follows its category, match share and SDK linkage", ()
     ["pure", "nonmatching", "open", "nonmatching"],
   );
   assert.deepEqual(["func_80020000", "func_80020008"].map(status), ["asm", "assembly"]);
-  assert.deepEqual(["func_80030000", "func_80030008"].map(status), ["object", "assembly"]);
+  assert.deepEqual(["func_80030000", "func_80030008", "func_80030010"].map(status), [
+    "object",
+    "assembly",
+    "pure",
+  ]);
 });
 
 test("a share is truncated, text is escaped, sizes use binary units", () => {

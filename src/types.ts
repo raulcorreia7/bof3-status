@@ -2,7 +2,7 @@ import type * as z from "zod/mini";
 import type { ReportSchema } from "./model/schema.ts";
 
 export type Status = "pure" | "nonmatching" | "open" | "object" | "assembly" | "asm";
-export type Tier = "object" | "assembly";
+export type Tier = "object" | "assembly" | "c";
 export type Part = "game" | "sdk" | "hand";
 export type Report = z.output<typeof ReportSchema>;
 
