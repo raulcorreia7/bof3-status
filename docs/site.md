@@ -1,6 +1,6 @@
 # Site internals
 
-`data/report.json` is the only input: the `objdiff` report version 2 from `bof3-decomp` ([Publish](../README.md#publish)). `src/model/report.ts` validates it with `src/model/schema.ts` and builds `Model` (`src/types.ts`). Views read `Model` directly and never import `data/report.json`; `src/model/`, `src/charts/`, and `src/snapshot/` stay framework-free (both enforced by `test/layers.test.ts`).
+`data/report.json` is the only input: the `objdiff` report version 2 from `bof3-decomp` ([Publish](../README.md#publish-fresh-progress)). `src/model/report.ts` validates it with `src/model/schema.ts` and builds `Model` (`src/types.ts`). Views read `Model` directly and never import `data/report.json`; `src/model/`, `src/charts/`, and `src/snapshot/` stay framework-free (both enforced by `test/layers.test.ts`).
 
 ## Data file
 
