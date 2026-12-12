@@ -74,6 +74,8 @@ const statusOf = (type: Part, tier: Tier | null, fuzzy: number): Status =>
     ? (fuzzy === 100 ? "pure" : fuzzy > 0 ? "nonmatching" : "open")
     : type === "hand"
     ? (fuzzy === 100 ? "asm" : "assembly")
+    : tier === "c"
+    ? (fuzzy === 100 ? "pure" : "nonmatching")
     : (tier === "object" ? "object" : "assembly");
 
 const unitStatus = (type: Part, fns: Fn[], matched: number, tier: Tier | null): Status =>
@@ -85,6 +87,8 @@ const unitStatus = (type: Part, fns: Fn[], matched: number, tier: Tier | null): 
       : "open")
     : type === "hand"
     ? (fns.length > 0 && matched === fns.length ? "asm" : "assembly")
+    : tier === "c"
+    ? (fns.length > 0 && matched === fns.length ? "pure" : "nonmatching")
     : (tier === "object" ? "object" : "assembly");
 
 function sdkOrigin(source: string, info: ReportUnit["metadata"]["sdk"]): Origin {
@@ -95,7 +99,7 @@ function sdkOrigin(source: string, info: ReportUnit["metadata"]["sdk"]): Origin 
       library: info.library || ASSEMBLY_LIBRARY,
       member: info.member,
       version,
-      tier: info.linkage === "object" ? "object" : "assembly",
+      tier: info.linkage === "object" ? "object" : info.linkage === "matching-c" ? "c" : "assembly",
     };
   }
   return found
@@ -195,7 +199,7 @@ function buildLibraries(functions: Fn[]): Library[] {
     ) => (a === ASSEMBLY_LIBRARY ? 1 : b === ASSEMBLY_LIBRARY ? -1 : a.localeCompare(b)))
     .map(([name, units]) => {
       const versions: Record<string, number> = {};
-      const tiers: Record<Tier, number> = { object: 0, assembly: 0 };
+      const tiers: Record<Tier, number> = { object: 0, assembly: 0, c: 0 };
       for (const fn of units) {
         if (fn.version) versions[fn.version] = (versions[fn.version] ?? 0) + 1;
         if (fn.tier) tiers[fn.tier] += 1;

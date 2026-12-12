@@ -167,7 +167,8 @@ function Sections() {
     const split = { units: 0, bytes: 0 };
     for (const fn of page.model.functions) {
       if (fn.type !== "sdk") continue;
-      const side = fn.tier === "object" ? linked : split;
+      const side = fn.tier === "object" ? linked : fn.tier === "assembly" ? split : null;
+      if (!side) continue;
       side.units += 1;
       side.bytes += fn.bytes;
     }

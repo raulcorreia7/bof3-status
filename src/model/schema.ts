@@ -28,7 +28,7 @@ export const ReportSchema = z.object({
           z.object({
             library: z.string(),
             member: z.string(),
-            linkage: z.enum(["object", "split-assembly", "assembly"]),
+            linkage: z.enum(["object", "split-assembly", "assembly", "matching-c"]),
           }),
         ),
         progress_categories: z.optional(z.array(z.string())),
