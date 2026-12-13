@@ -1,0 +1,40 @@
+# Develop and publish
+
+How to check a change and how fresh progress reaches the live site. Set up first as in the
+[README](../README.md#set-up).
+
+## Test and check
+
+```sh
+make check
+```
+
+`make check` (alias for `npm run check`) runs the full gate:
+
+1. `dprint check` (formatting)
+2. `npm run lint` (`tsc -p .` type check)
+3. `npm run licenses` (dependency license check; reviewed exceptions live in `licenses.json`)
+4. `npm run build` (Vite build and PNG/SVG snapshot generation)
+5. `npm test` (unit tests)
+
+Run `make help` to list all Makefile targets.
+
+## Publish fresh progress
+
+`.github/workflows/deploy.yml` builds and publishes the site on every code push to `main` and on
+manual or dispatched runs. A deploy downloads the `report.json` asset from the
+[`progress` release](https://github.com/raulcorreia7/bof3-status/releases/tag/progress) when it
+exists, or falls back to the committed `data/report.json`.
+
+To publish fresh progress from the [bof3 workspace](https://github.com/raulcorreia7/bof3):
+
+```sh
+make publish
+```
+
+`make publish` builds the checked-out decompilation with CMake, Ninja, Python, and `objdiff-cli`
+(using your disc and matching `bof3-tools`), uploads `decomp/build/report.json` to the `progress`
+release with `gh`, and dispatches `deploy.yml`. No clean worktree is required.
+
+Commit an updated `data/report.json` (`npm run report`) whenever the report schema changes so pull
+requests test the new shape.
