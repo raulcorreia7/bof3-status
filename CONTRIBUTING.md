@@ -12,7 +12,7 @@ Set up as in the README ([requirements](README.md#requirements), [set up](README
 - The numbers: `data/report.json` is the objdiff report that bof3-decomp produces. Do not edit it by
   hand; `npm run report` updates the committed copy, and `make publish` in the workspace uploads a
   fresh report to the live `progress` release.
-- Dependencies: `npm run licenses` allows only the licenses listed in `package.json`.
+- Dependencies: `npm run licenses` allows only the licenses listed in `licenses.json`.
 
 No game data belongs in the repository.
 
