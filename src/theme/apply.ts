@@ -1,0 +1,43 @@
+import { cssVars, type Scheme, type Tokens, tokensFor } from "./tokens.ts";
+
+export type Mode = "auto" | "light" | "dark";
+const STORAGE_KEY = "bof3-status-theme";
+const dark = () => window.matchMedia("(prefers-color-scheme: dark)");
+
+export function storedMode(): Mode {
+  try {
+    const value = window.localStorage.getItem(STORAGE_KEY);
+    return value === "light" || value === "dark" ? value : "auto";
+  } catch {
+    return "auto";
+  }
+}
+
+export function saveMode(mode: Mode): void {
+  try {
+    if (mode === "auto") window.localStorage.removeItem(STORAGE_KEY);
+    else window.localStorage.setItem(STORAGE_KEY, mode);
+  } catch {
+    /* private window or blocked storage: the choice lasts until the page closes */
+  }
+}
+
+const schemeOf = (
+  mode: Mode,
+): Scheme => (mode === "auto" ? (dark().matches ? "dark" : "light") : mode);
+
+export function applyMode(mode: Mode): Tokens {
+  const scheme = schemeOf(mode);
+  const tokens = tokensFor(scheme);
+  const root = document.documentElement;
+  for (const [name, value] of Object.entries(cssVars(tokens))) root.style.setProperty(name, value);
+  root.dataset.theme = scheme;
+  root.style.colorScheme = scheme;
+  return tokens;
+}
+
+export function watchSystemScheme(listener: () => void): () => void {
+  const query = dark();
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+}

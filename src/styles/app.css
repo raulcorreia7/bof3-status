@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark light;
+  --bg: #0d1117;
+  --card: #161b22;
+  --line: #30363d;
+  --ink: #c9d1d9;
+  --mute: #8b949e;
+  --accent: #58a6ff;
+  --track: #21262d;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-accent: var(--accent);
+  --color-track: var(--track);
+  --font-sans: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 0.75rem;
+  }
+  body {
+    @apply bg-bg text-ink font-sans text-base/normal;
+  }
+  a {
+    @apply text-accent hover:underline;
+  }
+  code {
+    @apply font-mono text-[0.88em];
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-md border border-line bg-card px-4 py-3;
+  }
+  .btn {
+    @apply inline-block cursor-pointer rounded-md border border-line bg-card px-2.5 py-1 text-sm whitespace-nowrap text-ink hover:border-accent hover:no-underline;
+  }
+  .btn[aria-pressed="true"] {
+    @apply border-accent text-accent;
+  }
+  .link {
+    @apply cursor-pointer text-accent hover:underline;
+  }
+  .bar {
+    @apply flex h-3 overflow-hidden rounded-sm bg-track *:block *:h-full;
+  }
+}
+
+@media (max-width: 639px) {
+  .function-table, .function-table tbody, .function-table tr, .function-table td {
+    display: block;
+  }
+  .function-table thead, .function-table thead tr {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .function-table th {
+    position: static;
+    border: 0;
+  }
+  .function-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+  .function-table td::before {
+    content: attr(data-label);
+    color: var(--mute);
+    text-align: left;
+  }
+}
