@@ -1,0 +1,39 @@
+{
+  "name": "bof3-status",
+  "private": true,
+  "description": "Status page and picture renderer for the Breath of Fire III decompilation.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node render/snapshot.ts site",
+    "preview": "vite preview",
+    "report": "node render/publish.ts",
+    "test": "node --test \"test/*.test.ts\"",
+    "lint": "tsc -p .",
+    "format": "dprint fmt",
+    "licenses": "node render/licenses.ts",
+    "check": "dprint check && npm run lint && npm run licenses && npm run build && npm test"
+  },
+  "overrides": {
+    "glob": "^14.0.2",
+    "minimatch": "^11.0.1"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^26.6.11",
+    "dprint": "^0.66.2",
+    "echarts": "6.1.0",
+    "license-checker-rseidelsohn": "5.0.1",
+    "solid-js": "1.9.20",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-solid": "2.11.17",
+    "zod": "4.6.7"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

@@ -1,0 +1,70 @@
+name: deploy
+# Builds the page and publishes it. A deploy uses the newest report: the `report.json` asset of the
+# `progress` release when it exists (the decomp publish step uploads it and dispatches this
+# workflow), else the committed data/report.json. A pull request only runs the checks on the
+# committed report. Every pull request runs `build`, because the main ruleset requires it.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Use the newest published report
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release download progress -R "$GITHUB_REPOSITORY" -p report.json -O data/report.json --clobber; then
+            echo "Using the report of the progress release"
+          else
+            echo "No progress release; using the committed data/report.json"
+          fi
+      # dprint, tsc, licences, the build (which copies data/report.json into site/) and the tests.
+      - run: npm run check
+      - name: Check the site names only public projects
+        run: |
+          bad=$(grep -rhoE 'github\.com/raulcorreia7/[A-Za-z0-9._-]+' site data/report.json \
+            | sed -E 's#^github\.com/raulcorreia7/##' | sort -u \
+            | grep -vE '^(bof3|bof3-decomp|bof3-tools|bof3-player|bof3-status|bof3-wiki|bof3-decomp-port)$' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::These repositories are not public yet; remove them from the site:"
+            printf '%s\n' "$bad"
+            exit 1
+          fi
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
