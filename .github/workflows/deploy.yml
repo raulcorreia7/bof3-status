@@ -16,15 +16,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   build:
-    runs-on: >-
-      ${{
-        (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        && github.event_name != 'pull_request_target'
-        && github.actor == github.repository_owner
-        && vars.SELF_HOSTED_LINUX_RUNNER != ''
-        && vars.SELF_HOSTED_LINUX_RUNNER
-        || 'ubuntu-24.04'
-      }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,7 +57,7 @@ jobs:
         run: |
           bad=$(grep -rhoE 'github\.com/raulcorreia7/[A-Za-z0-9._-]+' site data/report.json \
             | sed -E 's#^github\.com/raulcorreia7/##' | sort -u \
-            | grep -vE '^(bof3|bof3-decomp|bof3-tools|bof3-player|bof3-status|bof3-wiki|bof3-decomp-port)$' || true)
+            | grep -vE '^(bof3-decomp|bof3-classic|bof3-enhanced|bof3-tools|bof3-player|bof3-status|bof3-wiki|bof3-modpacks|bof3-mods)$' || true)
           if [ -n "$bad" ]; then
             echo "::error::These repositories are not public yet; remove them from the site:"
             printf '%s\n' "$bad"
@@ -78,15 +70,7 @@ jobs:
   deploy:
     if: github.event_name != 'pull_request'
     needs: build
-    runs-on: >-
-      ${{
-        (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        && github.event_name != 'pull_request_target'
-        && github.actor == github.repository_owner
-        && vars.SELF_HOSTED_LINUX_RUNNER != ''
-        && vars.SELF_HOSTED_LINUX_RUNNER
-        || 'ubuntu-24.04'
-      }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       pages: write
