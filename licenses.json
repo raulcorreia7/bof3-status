@@ -1,6 +1,7 @@
 {
   "allowed": ["MIT", "ISC", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "0BSD", "BlueOak-1.0.0"],
   "packages": {
+    "bof3-status": "LicenseRef-MITNC-1.0",
     "@resvg/resvg-js": "MPL-2.0",
     "@resvg/resvg-js-linux-x64-gnu": "MPL-2.0",
     "lightningcss": "MPL-2.0",
