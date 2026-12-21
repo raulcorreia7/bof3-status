@@ -26,6 +26,11 @@ manual or dispatched runs. A deploy downloads the `report.json` asset from the
 [`progress` release](https://github.com/raulcorreia7/bof3-status/releases/tag/progress) when it
 exists, or falls back to the committed `data/report.json`.
 
+The `progress` release is a rolling mutable data channel, not a versioned software release.
+Keep its tag name, release title, and `report.json` asset name stable, and do not enable
+immutable releases for this repository. Versioned changes to the site itself are recorded in
+`CHANGELOG.md` under `Unreleased` until the site adopts versioned releases.
+
 To publish fresh progress from the [bof3 workspace](https://github.com/raulcorreia7/bof3):
 
 ```sh

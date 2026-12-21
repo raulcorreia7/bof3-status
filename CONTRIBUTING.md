@@ -30,3 +30,14 @@ Writing rules: the [project standard](https://github.com/raulcorreia7/bof3/blob/
 
 Contributions are under the repository's [MIT license](LICENSE). Do not submit code you did not
 write or cannot license.
+
+## Worktrees, branches, and engineering rules
+
+- Work in your own topic branch and Git worktree (`git worktree add ../bof3-status-<topic> -b <topic>`),
+  not in a shared checkout of `main` or `enhanced`.
+- Retail game fixes belong in `bof3-decomp` `main` via pull request first, then sync through
+  `enhanced` into the ports.
+- Keep data/site boundaries explicit, components shallow and composable, and modules small and
+  cohesive. Model report/schema changes explicitly, use simple domain-facing names without
+  unnecessary `Bof3`/`BOF3_` prefixes, and test rendering and links with small deterministic
+  checks.
