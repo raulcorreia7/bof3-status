@@ -16,7 +16,15 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: >-
+      ${{
+        (github.event_name == 'pull_request'
+          && github.event.pull_request.head.repo.full_name != github.repository)
+        && 'ubuntu-26.04'
+        || (github.actor == github.repository_owner
+          && vars.SELF_HOSTED_LINUX_RUNNER)
+        || 'ubuntu-26.04'
+      }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,7 +59,8 @@ jobs:
           else
             echo "No progress release; using the committed data/report.json"
           fi
-      # dprint, tsc, licences, the build (which copies data/report.json into site/) and the tests.
+      # Format, type check, licence gate, tests and the build (which copies data/report.json into
+      # site/) in parallel.
       - run: npm run check
       - name: Check the site names only public projects
         run: |
@@ -70,7 +79,15 @@ jobs:
   deploy:
     if: github.event_name != 'pull_request'
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: >-
+      ${{
+        (github.event_name == 'pull_request'
+          && github.event.pull_request.head.repo.full_name != github.repository)
+        && 'ubuntu-26.04'
+        || (github.actor == github.repository_owner
+          && vars.SELF_HOSTED_LINUX_RUNNER)
+        || 'ubuntu-26.04'
+      }}
     timeout-minutes: 10
     permissions:
       pages: write
