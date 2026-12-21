@@ -13,7 +13,7 @@
     "lint": "tsc -p .",
     "format": "dprint fmt",
     "licenses": "node render/licenses.ts",
-    "check": "dprint check && npm run lint && npm run licenses && npm run build && npm test"
+    "check": "node tools/check.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
