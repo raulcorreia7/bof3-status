@@ -19,6 +19,13 @@ make check
 
 Run `make help` to list all Makefile targets.
 
+## Release cadence
+
+The `progress` release remains a rolling mutable data channel, not a versioned software release.
+For versioned site releases, accumulate user-visible changes and cut substantial releases when a
+meaningful batch is ready; avoid one-change minor or patch releases unless urgent (security, data
+loss, or a critical regression). Keep versions and changelogs coherent per repository.
+
 ## Publish fresh progress
 
 `.github/workflows/deploy.yml` builds and publishes the site on every code push to `main` and on
