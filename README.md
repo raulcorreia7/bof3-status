@@ -1,7 +1,7 @@
 # bof3-status
 
 [![CI](https://github.com/raulcorreia7/bof3-status/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/raulcorreia7/bof3-status/actions/workflows/deploy.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-blue.svg)](LICENSE)
 [![C match](https://raulcorreia7.github.io/bof3-status/badge.svg)](https://raulcorreia7.github.io/bof3-status/)
 
 **BOF3 projects:** [Workspace](https://github.com/raulcorreia7/bof3) · [Decompilation](https://github.com/raulcorreia7/bof3-decomp) · [Classic](https://github.com/raulcorreia7/bof3-classic) · [Enhanced](https://github.com/raulcorreia7/bof3-enhanced) · [Downloads](https://github.com/raulcorreia7/bof3-downloads)
@@ -70,5 +70,5 @@ make check     # format, type check, licenses, build, tests
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The progress snapshot uses DejaVu Sans, shipped in
+MITNC-1.0. See [LICENSE](LICENSE). The progress snapshot uses DejaVu Sans, shipped in
 [render/fonts/](render/fonts/) under its own license.
