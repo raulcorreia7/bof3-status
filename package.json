@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node render/snapshot.ts site",
+    "build": "node tools/build.mjs",
     "preview": "vite preview",
     "report": "node render/publish.ts",
     "test": "node --test \"test/*.test.ts\"",
