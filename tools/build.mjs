@@ -1,0 +1,51 @@
+// Clears site/ once and runs the Vite app build and static snapshot renderer in parallel.
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const siteDir = join(root, "site");
+const localBin = (name) => {
+  const file = join(root, "node_modules", ".bin", process.platform === "win32" ? `${name}.cmd` : name);
+  return existsSync(file) ? file : name;
+};
+
+rmSync(siteDir, { recursive: true, force: true });
+mkdirSync(siteDir, { recursive: true });
+
+const tasks = [
+  { name: "vite", command: localBin("vite"), args: ["build", "--emptyOutDir", "false"] },
+  { name: "snapshot", command: process.execPath, args: ["render/snapshot.ts", "site"] },
+];
+
+const run = (task) =>
+  new Promise((resolve) => {
+    const output = [];
+    let settled = false;
+    const finish = (code, signal = null) => {
+      if (settled) return;
+      settled = true;
+      resolve({ name: task.name, code, signal, output });
+    };
+    const child = spawn(task.command, task.args, { cwd: root, env: process.env });
+    child.stdout.on("data", (chunk) => output.push(["stdout", chunk]));
+    child.stderr.on("data", (chunk) => output.push(["stderr", chunk]));
+    child.on("error", (error) => {
+      output.push(["stderr", Buffer.from(`${error.message}\n`)]);
+      finish(1);
+    });
+    child.on("close", (code, signal) => finish(code ?? (signal ? 1 : 0), signal));
+  });
+
+const results = await Promise.all(tasks.map(run));
+
+let exitCode = 0;
+for (const result of results) {
+  for (const [stream, chunk] of result.output) {
+    (stream === "stderr" ? process.stderr : process.stdout).write(chunk);
+  }
+  if (result.code !== 0 && exitCode === 0) exitCode = result.code;
+}
+
+if (exitCode !== 0) process.exitCode = exitCode;

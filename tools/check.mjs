@@ -15,13 +15,7 @@ const steps = [
   { name: "format", commands: [[localBin("dprint"), ["check"]]] },
   { name: "lint", commands: [[localBin("tsc"), ["-p", "."]]] },
   { name: "licenses", commands: [[process.execPath, ["render/licenses.ts"]]] },
-  {
-    name: "build",
-    commands: [
-      [localBin("vite"), ["build"]],
-      [process.execPath, ["render/snapshot.ts", "site"]],
-    ],
-  },
+  { name: "build", commands: [[process.execPath, ["tools/build.mjs"]]] },
   { name: "test", commands: [[process.execPath, ["--test", "test/*.test.ts"]]] },
 ];
 

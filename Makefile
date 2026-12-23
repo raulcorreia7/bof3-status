@@ -37,8 +37,8 @@ lint: node_modules/.package-lock.json ## Type-check with tsc.
 check: node_modules/.package-lock.json ## The full gate: dprint, tsc, licenses, build and tests.
 	npm run check
 
-clean: ## Remove the built site and the Vite cache.
-	rm -rf site node_modules/.vite
+clean: ## Remove the built site and local build caches.
+	rm -rf site node_modules/.vite node_modules/.cache
 
 distclean: clean ## Also remove node_modules.
 	rm -rf node_modules
