@@ -38,15 +38,17 @@ Keep its tag name, release title, and `report.json` asset name stable, and do no
 immutable releases for this repository. Versioned changes to the site itself are recorded in
 `CHANGELOG.md` under `Unreleased` until the site adopts versioned releases.
 
-To publish fresh progress from the [bof3 workspace](https://github.com/raulcorreia7/bof3):
+To publish fresh progress, build the report in a [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp)
+checkout (your disc and `objdiff-cli` are required), upload it to the `progress` release, and start a
+deploy:
 
 ```sh
-make publish
+make report    # in bof3-decomp: writes build/report.json
+gh release upload progress build/report.json --clobber -R raulcorreia7/bof3-status
+gh workflow run deploy.yml -R raulcorreia7/bof3-status
 ```
 
-`make publish` builds the checked-out decompilation with CMake, Ninja, Python, and `objdiff-cli`
-(using your disc and matching `bof3-tools`), uploads `decomp/build/report.json` to the `progress`
-release with `gh`, and dispatches `deploy.yml`. No clean worktree is required.
+The upload replaces the `report.json` asset and `deploy.yml` rebuilds the site from it.
 
 Commit an updated `data/report.json` (`npm run report`) whenever the report schema changes so pull
 requests test the new shape.
