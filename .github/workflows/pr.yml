@@ -2,16 +2,77 @@ name: Pull request
 
 on:
   pull_request:
-    types: [labeled]
+    types: [opened, edited, synchronize, reopened]
 
 permissions:
   contents: read
 
 concurrency:
   group: pr-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   check:
-    if: ${{ contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
-    uses: raulcorreia7/bof3/.github/workflows/pr.yml@96e60bd933e23d434b9fd44d0fcf18eb4b9dd304 # main
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Check PR title, body, and hygiene
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import sys
+
+          title = (os.environ.get("PR_TITLE") or "").strip()
+          body = (os.environ.get("PR_BODY") or "").strip()
+          errors = []
+
+          if not re.match(
+              r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: \S",
+              title,
+          ):
+              errors.append(
+                  f"PR title must follow Conventional Commits (got: {title!r})."
+              )
+
+          if not body:
+              errors.append("PR body must not be empty.")
+
+          text = f"{title}\n{body}"
+          for label, ch in (("em dash", "\u2014"), ("en dash", "\u2013")):
+              if ch in text:
+                  errors.append(f"Avoid {label} characters in PR title or body.")
+
+          public_repos = {
+              "bof3-core",
+              "bof3-sdk",
+              "bof3-formats",
+              "bof3-decomp",
+              "bof3-classic",
+              "bof3-enhanced",
+              "bof3-downloads",
+              "bof3-tools",
+              "bof3-player",
+              "bof3-studio",
+              "bof3-modpacks",
+              "bof3-mods",
+              "bof3-status",
+              "bof3-wiki",
+              "openbof3",
+          }
+          for repo in sorted(set(re.findall(r"github\.com/raulcorreia7/([A-Za-z0-9._-]+)", text))):
+              if repo not in public_repos:
+                  errors.append(
+                      f"PR title or body links to non-allowlisted repository: {repo}"
+                  )
+
+          if errors:
+              for msg in errors:
+                  print(f"::error::{msg}", file=sys.stderr)
+              sys.exit(1)
+
+          print("PR metadata and hygiene checks passed.")
+          PY
