@@ -16,3 +16,6 @@ software release.
 ### Changed
 
 - Documented the rolling `progress` release and its stable tag/asset contract.
+- Removed the links to the private workspace from `README.md`, `AGENTS.md`, `CONTRIBUTING.md` and
+  `docs/develop.md`. Setup now starts from a plain clone, and publishing fresh progress uses
+  `make report` in `bof3-decomp` plus `gh`.

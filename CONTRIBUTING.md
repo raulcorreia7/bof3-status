@@ -24,7 +24,7 @@ No game data belongs in the repository.
 3. Write the commit subject as `type(scope): subject`, for example `fix(page): label the match bar`.
 4. Open a pull request. Describe the behavior and the checks you ran.
 
-Writing rules: the [project standard](https://github.com/raulcorreia7/bof3/blob/main/docs/standard.md#writing).
+Writing rules: short, concrete sentences in the active voice, and no filler. Say what changed and why.
 
 ## License
 
