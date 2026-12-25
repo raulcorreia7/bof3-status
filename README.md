@@ -65,6 +65,21 @@ make check     # format, type check, licenses, build, tests
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md): policies.
 - [AGENTS.md](AGENTS.md): rules for a coding agent.
 
+## Provenance
+
+This project and the underlying [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp)
+decompilation started over from a clean slate and contain no code from `loopyd`. Earlier work by
+`loopyd` prior to that restart was limited in scope, consisting mainly of an EMI extractor
+(`emi-ex`) alongside early code that required continuous cleanup and removal rather than being
+carried forward.
+
+Separately, [loopyd/bof3-decompilation](https://github.com/loopyd/bof3-decompilation) is an
+unauthorized external project published from a snapshot of private `rebof3-simple` work (its
+earliest 324 commits from April to July 2026 are authored by `raulcorreia7`) without permission. A
+pull request to remove that private infrastructure
+([loopyd/bof3-decompilation#2](https://github.com/loopyd/bof3-decompilation/pull/2)) was closed
+without being merged. That repository is unaffiliated with this project.
+
 ## License
 
 MITNC-1.0. See [LICENSE](LICENSE). The progress snapshot uses DejaVu Sans, shipped in
