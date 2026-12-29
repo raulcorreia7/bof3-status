@@ -75,9 +75,14 @@ test("seeded catalog and all track manifests parse with valid assets", () => {
   );
 
   const filtered = filterTracks(tracks, "Bugfixes");
-  assert.equal(filtered.length, 1);
-  assert.equal(filtered[0]?.id, "gaist-fix");
-  assert.ok(filtered[0]!.entries.every((entry) => entry.category === "Bugfixes"));
+  assert.ok(filtered.length >= 3);
+  const bugfixIds = new Set(filtered.map((track) => track.id));
+  assert.ok(bugfixIds.has("gaist-fix"));
+  assert.ok(bugfixIds.has("elevator-fix"));
+  assert.ok(bugfixIds.has("gaist-widescreen"));
+  assert.ok(
+    filtered.every((track) => track.entries.every((entry) => entry.category === "Bugfixes")),
+  );
 });
 
 test("frozen schema 1 manifest supports string zoom and clips", () => {
