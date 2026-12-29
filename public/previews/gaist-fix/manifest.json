@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "track": "gaist-fix",
+  "title": "Cliff Gaist & Duel Flame Fix",
+  "base_commit": "aa17e1c63aef2775c72275db30252984d7057698",
+  "commit": "72aed7425b38436a9769085a2699d06461bd59a4",
+  "entries": [
+    {
+      "id": "battle-enhanced",
+      "title": "Gaist duel (Enhanced)",
+      "category": "Bugfixes",
+      "scene": "battle",
+      "preset": "enhanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "scale": "2x",
+        "resolution": "640x480",
+        "validation": "0 VUIDs"
+      },
+      "before": "battle/enhanced-before.webp",
+      "after": "battle/enhanced-after.webp",
+      "zoom": { "x": 0.534, "y": 0.546, "scale": 2, "label": "Torch flame 2x" },
+      "metrics": {
+        "flame_quads": "0 -> 4",
+        "bright_px": "0 -> 1347",
+        "changed_px": 289664
+      }
+    },
+    {
+      "id": "battle-vanilla",
+      "title": "Gaist duel (Vanilla)",
+      "category": "Bugfixes",
+      "scene": "battle",
+      "preset": "vanilla",
+      "settings": {
+        "renderer": "Vulkan",
+        "scale": "1x",
+        "resolution": "640x480",
+        "validation": "0 VUIDs"
+      },
+      "before": "battle/vanilla-before.webp",
+      "after": "battle/vanilla-after.webp",
+      "zoom": { "x": 0.534, "y": 0.546, "scale": 2, "label": "Torch flame 2x" },
+      "metrics": {
+        "flame_quads": "0 -> 4",
+        "bright_px": "0 -> 1374",
+        "changed_px": 280020
+      }
+    },
+    {
+      "id": "battle-hd2d",
+      "title": "Gaist duel (HD-2D)",
+      "category": "Bugfixes",
+      "scene": "battle",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "scale": "2x",
+        "resolution": "640x480",
+        "validation": "0 VUIDs"
+      },
+      "before": "battle/hd2d-before.webp",
+      "after": "battle/hd2d-after.webp",
+      "zoom": { "x": 0.534, "y": 0.546, "scale": 2, "label": "Torch flame 2x" },
+      "metrics": {
+        "flame_quads": "0 -> 4",
+        "bright_px": "0 -> 1357",
+        "changed_px": 289883
+      }
+    },
+    {
+      "id": "battle-diorama",
+      "title": "Gaist duel (Diorama)",
+      "category": "Bugfixes",
+      "scene": "battle",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "scale": "2x",
+        "resolution": "640x480",
+        "validation": "0 VUIDs"
+      },
+      "before": "battle/diorama-before.webp",
+      "after": "battle/diorama-after.webp",
+      "zoom": { "x": 0.534, "y": 0.546, "scale": 2, "label": "Torch flame 2x" },
+      "metrics": {
+        "flame_quads": "0 -> 4",
+        "bright_px": "0 -> 1394",
+        "changed_px": 286387
+      }
+    },
+    {
+      "id": "field-enhanced",
+      "title": "Cliff Gaist (Enhanced)",
+      "category": "Bugfixes",
+      "scene": "field",
+      "preset": "enhanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "scale": "2x",
+        "resolution": "640x480",
+        "vblank": 4250
+      },
+      "before": "field/enhanced-before.webp",
+      "after": "field/enhanced-after.webp",
+      "metrics": {
+        "zone": "0 -> 5",
+        "changed_px": 306917
+      }
+    },
+    {
+      "id": "field-vanilla",
+      "title": "Cliff Gaist (Vanilla)",
+      "category": "Bugfixes",
+      "scene": "field",
+      "preset": "vanilla",
+      "settings": {
+        "renderer": "Vulkan",
+        "scale": "1x",
+        "resolution": "640x480",
+        "vblank": 4250
+      },
+      "before": "field/vanilla-before.webp",
+      "after": "field/vanilla-after.webp",
+      "metrics": {
+        "zone": "0 -> 5",
+        "changed_px": 302416
+      }
+    },
+    {
+      "id": "field-hd2d",
+      "title": "Cliff Gaist (HD-2D)",
+      "category": "Bugfixes",
+      "scene": "field",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "scale": "2x",
+        "resolution": "640x480",
+        "vblank": 4250
+      },
+      "before": "field/hd2d-before.webp",
+      "after": "field/hd2d-after.webp",
+      "metrics": {
+        "zone": "0 -> 5",
+        "changed_px": 306949
+      }
+    },
+    {
+      "id": "field-diorama",
+      "title": "Cliff Gaist (Diorama)",
+      "category": "Bugfixes",
+      "scene": "field",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "scale": "2x",
+        "resolution": "640x480",
+        "vblank": 4250
+      },
+      "before": "field/diorama-before.webp",
+      "after": "field/diorama-after.webp",
+      "metrics": {
+        "zone": "0 -> 5",
+        "changed_px": 306650
+      }
+    },
+    {
+      "id": "duel-enhanced-clip",
+      "title": "Gaist duel sequence (Enhanced)",
+      "category": "Clips",
+      "scene": "duel",
+      "preset": "enhanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "scale": "2x",
+        "phases": "sparks, transformation, corona, flare, idle"
+      },
+      "clip": "clips/duel-enhanced.webp",
+      "poster": "battle/enhanced-after.webp",
+      "metrics": {
+        "frames": 5,
+        "validation": "0 VUIDs"
+      }
+    }
+  ]
+}

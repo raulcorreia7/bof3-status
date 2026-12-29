@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "tracks": [
+    {
+      "id": "ryu-adult-3d",
+      "title": "Adult Ryu 3D Character Studio",
+      "category": "3D Models",
+      "kind": "viewer",
+      "summary": "Interactive GLB studio viewer with 109 battle clips, 8 field clips, 244 animation slots, and studio render boards.",
+      "viewer": "ryu-adult-3d/viewer.html",
+      "renders": [
+        { "title": "Studio turntable", "src": "ryu-adult-3d/renders/turntable.webp" },
+        { "title": "Reference comparison", "src": "ryu-adult-3d/renders/comparison.webp" }
+      ],
+      "metrics": {
+        "khronos_errors": 0,
+        "clips": "109 + 8",
+        "slots": 244
+      }
+    },
+    {
+      "id": "modern-assets",
+      "title": "Modern Assets (Wave 2)",
+      "category": "Asset Packs",
+      "kind": "manifest",
+      "manifest": "modern-assets/manifest.json",
+      "summary": "All 247 verified high-resolution environment, battle, and UI icon packs compared against Vanilla and Modern-only baselines across 12 scenes."
+    },
+    {
+      "id": "gaist-fix",
+      "title": "Cliff Gaist & Duel Flame Fix",
+      "category": "Bugfixes",
+      "kind": "manifest",
+      "manifest": "gaist-fix/manifest.json",
+      "summary": "Restores missing duel torch flames and Cliff Gaist zone rendering across Vanilla, Enhanced, HD-2D, and Diorama presets."
+    }
+  ]
+}
