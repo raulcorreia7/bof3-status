@@ -181,7 +181,7 @@ function Images(props: { group: Group }) {
               <li>
                 <Jump
                   to={{ view: { type: "image", id: image.id }, fn: null, f: null }}
-                  class="block rounded border border-line px-2 py-1.5 text-ink hover:border-accent hover:no-underline"
+                  class="flex min-h-11 items-center rounded border border-line px-2.5 py-1.5 text-ink hover:border-accent hover:no-underline sm:min-h-0 sm:px-2"
                 >
                   {image.name} · {percent(image.code.exactBytes, image.code.bytes, 1)}%
                 </Jump>
@@ -221,7 +221,7 @@ function Functions(props: { target: Target }) {
                 <li>
                   <Jump
                     to={{ fn: fn.unit, f: fn.id }}
-                    class={`block rounded border px-2 py-1.5 text-ink hover:border-accent hover:no-underline ${
+                    class={`block min-h-11 rounded border px-2.5 py-1.5 text-ink hover:border-accent hover:no-underline sm:min-h-0 sm:px-2 ${
                       page.route.fn === fn.unit ? "border-accent bg-track" : "border-line bg-card"
                     }`}
                     aria-current={page.route.fn === fn.unit}

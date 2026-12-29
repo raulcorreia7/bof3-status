@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { bytes, escapeText, percent } from "../src/model/format.ts";
 import { groupKey } from "../src/model/groups.ts";
@@ -84,4 +85,13 @@ test("an image id selects its part", () => {
     ["emi/unknown/00", "other"],
   ];
   assert.deepEqual(parts.map(([id]) => groupKey(id)), parts.map(([, key]) => key));
+});
+
+test("mobile layout enforces safe-area viewport, vertical pan, and 44px touch targets", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/styles/app.css", import.meta.url), "utf8");
+  assert.match(html, /viewport-fit=cover/);
+  assert.match(css, /touch-action:\s*pan-y/);
+  assert.match(css, /min-height:\s*44px/);
+  assert.match(css, /overflow-x:\s*clip/);
 });

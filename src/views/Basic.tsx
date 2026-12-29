@@ -21,10 +21,10 @@ const FilterSelect = (props: {
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
 }) => (
-  <label class="flex items-center gap-1.5 text-sm">
+  <label class="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:gap-1.5">
     <span class="text-mute">{props.label}</span>
     <select
-      class="rounded-md border border-line bg-card px-2 py-1.5 text-sm text-ink"
+      class="w-full rounded-md border border-line bg-card px-2 py-1.5 text-sm text-ink sm:w-auto"
       value={props.value}
       onChange={(e) => props.onChange(e.currentTarget.value)}
     >
@@ -79,10 +79,10 @@ export function FunctionSearch() {
     <>
       <div class="mt-1">
         <p class="mb-2 text-sm text-mute">Searches game functions by name, address or status.</p>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <input
             type="search"
-            class="w-full max-w-90 rounded-md border border-line bg-card px-2.5 py-1.5 text-ink"
+            class="w-full rounded-md border border-line bg-card px-2.5 py-1.5 text-ink sm:max-w-90"
             placeholder="Name, address or status"
             aria-label="Search game functions"
             autocomplete="off"
@@ -127,7 +127,7 @@ export function FunctionSearch() {
       </div>
 
       <Show when={rows().length}>
-        <div class="mt-2 max-h-[70vh] overflow-y-auto rounded-md border border-line bg-card">
+        <div class="mt-2 max-h-[70vh] overflow-x-auto overflow-y-auto rounded-md border border-line bg-card">
           <table class="function-table w-full border-collapse text-sm tabular-nums">
             <thead>
               <tr>
