@@ -129,6 +129,7 @@ function Header() {
             </Jump>
           )}
         </For>
+        <a href="previews/">Previews</a>
       </nav>
       <Show when={sourceLine(page.model.source)}>
         {(line) => (
