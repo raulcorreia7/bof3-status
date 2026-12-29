@@ -9,8 +9,14 @@
       "summary": "Interactive GLB studio viewer with 109 battle clips, 8 field clips, 244 animation slots, and studio render boards.",
       "viewer": "ryu-adult-3d/viewer.html",
       "renders": [
-        { "title": "Studio turntable", "src": "ryu-adult-3d/renders/turntable.webp" },
-        { "title": "Reference comparison", "src": "ryu-adult-3d/renders/comparison.webp" }
+        {
+          "title": "Studio turntable",
+          "src": "ryu-adult-3d/renders/turntable.webp"
+        },
+        {
+          "title": "Reference comparison",
+          "src": "ryu-adult-3d/renders/comparison.webp"
+        }
       ],
       "metrics": {
         "khronos_errors": 0,
@@ -25,6 +31,54 @@
       "kind": "manifest",
       "manifest": "modern-assets/manifest.json",
       "summary": "All 247 verified high-resolution environment, battle, and UI icon packs compared against Vanilla and Modern-only baselines across 12 scenes."
+    },
+    {
+      "id": "radiance-bleed",
+      "title": "Radiance Cascade Bleed Fix",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "manifest": "radiance-bleed/manifest.json",
+      "summary": "Eliminates radiance cascade light bleed across sprite silhouettes (17,046 to 0 outside changed pixels at 4x) with lossless before/after comparisons and preset progressions."
+    },
+    {
+      "id": "camera-interp",
+      "title": "High-Refresh Camera Interpolation",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "manifest": "camera-interp/manifest.json",
+      "summary": "Smooth 60 Hz and 120 Hz camera interpolation across 4:3, 16:9, 21:9, and 32:9 aspect ratios with 0 px pivot drift and under 0.000001 deg/step jitter."
+    },
+    {
+      "id": "dark-lab-dev-room",
+      "title": "Dark Chrysm Lab & Gaist Forge Lighting",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "manifest": "dark-lab-dev-room/manifest.json",
+      "summary": "Dynamic modern lighting across the Dark Chrysm Lab hub, observatory, and Gaist forge encounter #35 under Vanilla, 2D HD+, and Diorama presets."
+    },
+    {
+      "id": "spell-vfx",
+      "title": "Modern Spell & Battle VFX",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "manifest": "spell-vfx/manifest.json",
+      "summary": "Modernized particle systems for signature spells (Firebreath, Icebreath, Tsunami, Weretiger, Heal, Might), natural Whelp Breath battle effects, and status auras."
+    },
+    {
+      "id": "modern-font",
+      "title": "BOF3 Modern Font & 1440p UI",
+      "category": "UI & Fonts",
+      "kind": "manifest",
+      "manifest": "modern-font/manifest.json",
+      "summary": "Custom 218-glyph BOF3 Modern typeface with 299 kerning pairs verified at 1440p across dialogue, menus, name entry, and settings overlay."
+    },
+    {
+      "id": "mods-ui",
+      "title": "Mods Manager & Live Preview UI",
+      "category": "UI & Fonts",
+      "kind": "manifest",
+      "manifest": "mods-ui/manifest.json",
+      "summary": "Redesigned Mods manager, Display, and Atmosphere overlays with side-by-side Live Preview Peek docks and instant weather and spell burst previews."
     },
     {
       "id": "gaist-fix",

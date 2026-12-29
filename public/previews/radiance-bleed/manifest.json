@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "track": "radiance-bleed",
+  "title": "Radiance Cascade Bleed Fix",
+  "base_commit": "fae4339d1e0f4bbdc479ea4e8a8a442733540981",
+  "commit": "b25f94ba0fd9fc2fa2b9c80d1bf6f4df04bb279b",
+  "entries": [
+    {
+      "id": "area-005-4-night-primary",
+      "title": "Cedar Woods house",
+      "category": "Lighting & Shadows",
+      "scene": "area/5",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "scale": "4x",
+        "resolution": "1280x960",
+        "radiance_cascades": "high"
+      },
+      "before": "before/area-005-4-night-primary.webp",
+      "after": "after/area-005-4-night-primary.webp",
+      "metrics": {
+        "changed_px": 474528,
+        "peak_luma_gain": "+52",
+        "new_white_px": 0
+      }
+    },
+    {
+      "id": "area-168-4-night-primary",
+      "title": "Myria Station main hall",
+      "category": "Lighting & Shadows",
+      "scene": "area/168",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "scale": "4x",
+        "resolution": "1280x960",
+        "radiance_cascades": "high"
+      },
+      "before": "before/area-168-4-night-primary.webp",
+      "after": "after/area-168-4-night-primary.webp",
+      "metrics": {
+        "changed_px": 989432,
+        "peak_luma_gain": "+39",
+        "new_white_px": 0
+      }
+    },
+    {
+      "id": "mine-4-night-primary",
+      "title": "Dauna mine lantern",
+      "category": "Lighting & Shadows",
+      "scene": "area/24",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "scale": "4x",
+        "resolution": "1280x960",
+        "radiance_cascades": "high"
+      },
+      "before": "before/mine-4-night-primary.webp",
+      "after": "after/mine-4-night-primary.webp",
+      "metrics": {
+        "changed_px": 410970,
+        "peak_luma_gain": "+29",
+        "new_white_px": 0
+      }
+    },
+    {
+      "id": "breath-4-night-primary",
+      "title": "Flame Breath battle",
+      "category": "Lighting & Shadows",
+      "scene": "battle",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "scale": "4x",
+        "resolution": "1280x960",
+        "radiance_cascades": "high"
+      },
+      "before": "before/breath-4-night-primary.webp",
+      "after": "after/breath-4-night-primary.webp",
+      "metrics": {
+        "changed_px": 963863,
+        "peak_luma_gain": "+31",
+        "new_white_px": 3
+      }
+    },
+    {
+      "id": "board-overview",
+      "title": "Radiance bleed overview contact sheet",
+      "category": "Lighting & Shadows",
+      "scene": "gallery",
+      "settings": {
+        "renderer": "Vulkan",
+        "validation": "0 VUIDs"
+      },
+      "clip": "overview.webp",
+      "metrics": {
+        "scenes": 6,
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "board-progression",
+      "title": "Scene preset progression (Crisp HD to Diorama)",
+      "category": "Lighting & Shadows",
+      "scene": "gallery",
+      "settings": {
+        "renderer": "Vulkan",
+        "validation": "0 VUIDs"
+      },
+      "clip": "progression.webp",
+      "metrics": {
+        "presets": 4,
+        "scale": "4x"
+      }
+    },
+    {
+      "id": "board-shadows",
+      "title": "Shadow strength comparison (0% to 135%)",
+      "category": "Lighting & Shadows",
+      "scene": "gallery",
+      "settings": {
+        "renderer": "Vulkan",
+        "validation": "0 VUIDs"
+      },
+      "clip": "shadows.webp",
+      "metrics": {
+        "scenes": 6,
+        "painted_shadows": "hidden"
+      }
+    },
+    {
+      "id": "board-sprite-edges",
+      "title": "Sprite edge bleed regression (1x, 2x, 4x)",
+      "category": "Lighting & Shadows",
+      "scene": "gallery",
+      "settings": {
+        "renderer": "Vulkan",
+        "validation": "0 VUIDs"
+      },
+      "clip": "sprite-edges.webp",
+      "metrics": {
+        "outside_changed_px": "17,046 -> 0",
+        "peak_delta": "9 -> 0"
+      }
+    }
+  ]
+}

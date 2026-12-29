@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "track": "dark-lab-dev-room",
+  "title": "Dark Chrysm Lab & Gaist Forge Lighting",
+  "base_commit": "239ec3ae3413e30f349f323cde25a89c33cca09a",
+  "commit": "9b855537abbb066e90f84e97db108a8f24c3b7f7",
+  "entries": [
+    {
+      "id": "hub-diorama",
+      "title": "Dark Chrysm Lab (Diorama)",
+      "category": "Lighting & Shadows",
+      "scene": "hub",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "2560x1440",
+        "vblank": 4250,
+        "modern_lighting": true
+      },
+      "before": "hub-diorama-before.webp",
+      "after": "hub-diorama-after.webp",
+      "metrics": {
+        "validation": "0 VUIDs",
+        "aspect": "16:9"
+      }
+    },
+    {
+      "id": "hub-hd2d_plus",
+      "title": "Dark Chrysm Lab (2D HD+)",
+      "category": "Lighting & Shadows",
+      "scene": "hub",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "2560x1440",
+        "vblank": 4250,
+        "modern_lighting": true
+      },
+      "before": "hub-hd2d_plus-before.webp",
+      "after": "hub-hd2d_plus-after.webp",
+      "metrics": {
+        "validation": "0 VUIDs",
+        "aspect": "16:9"
+      }
+    },
+    {
+      "id": "hub-vanilla",
+      "title": "Dark Chrysm Lab (Vanilla)",
+      "category": "Lighting & Shadows",
+      "scene": "hub",
+      "preset": "vanilla",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "2560x1440",
+        "vblank": 4250,
+        "modern_lighting": true
+      },
+      "before": "hub-vanilla-before.webp",
+      "after": "hub-vanilla-after.webp",
+      "metrics": {
+        "validation": "0 VUIDs",
+        "aspect": "16:9"
+      }
+    },
+    {
+      "id": "observatory-diorama",
+      "title": "Dark Lab observatory (Diorama)",
+      "category": "Lighting & Shadows",
+      "scene": "observatory",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "2560x1440",
+        "vblank": 4250,
+        "modern_lighting": true
+      },
+      "before": "observatory-diorama-before.webp",
+      "after": "observatory-diorama-after.webp",
+      "metrics": {
+        "validation": "0 VUIDs",
+        "aspect": "16:9"
+      }
+    },
+    {
+      "id": "observatory-hd2d_plus",
+      "title": "Dark Lab observatory (2D HD+)",
+      "category": "Lighting & Shadows",
+      "scene": "observatory",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "2560x1440",
+        "vblank": 4250,
+        "modern_lighting": true
+      },
+      "before": "observatory-hd2d_plus-before.webp",
+      "after": "observatory-hd2d_plus-after.webp",
+      "metrics": {
+        "validation": "0 VUIDs",
+        "aspect": "16:9"
+      }
+    },
+    {
+      "id": "observatory-vanilla",
+      "title": "Dark Lab observatory (Vanilla)",
+      "category": "Lighting & Shadows",
+      "scene": "observatory",
+      "preset": "vanilla",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "2560x1440",
+        "vblank": 4250,
+        "modern_lighting": true
+      },
+      "before": "observatory-vanilla-before.webp",
+      "after": "observatory-vanilla-after.webp",
+      "metrics": {
+        "validation": "0 VUIDs",
+        "aspect": "16:9"
+      }
+    },
+    {
+      "id": "gaist-vanilla",
+      "title": "Gaist forge, encounter 35 (Vanilla)",
+      "category": "Lighting & Shadows",
+      "scene": "gaist",
+      "preset": "vanilla",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1920x1080",
+        "vblank": 4568,
+        "modern_lighting": true
+      },
+      "before": "gaist-vanilla-before.webp",
+      "after": "gaist-vanilla-after.webp",
+      "metrics": {
+        "validation": "0 VUIDs",
+        "aspect": "16:9"
+      }
+    }
+  ]
+}

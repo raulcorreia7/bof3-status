@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "track": "modern-font",
+  "title": "BOF3 Modern Font & 1440p UI",
+  "base_commit": "239ec3ae3413e30f349f323cde25a89c33cca09a",
+  "commit": "170d3849da22825f31c3575d59d134aa6d6f6e96",
+  "entries": [
+    {
+      "id": "dialogue",
+      "title": "Yraall Road dialogue",
+      "category": "UI & Fonts",
+      "scene": "render-motion",
+      "preset": "1440p",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "2560x1440",
+        "vblank": 54374
+      },
+      "before": "dialogue-before.webp",
+      "after": "dialogue-after.webp",
+      "before_label": "PS1 bitmap",
+      "after_label": "BOF3 Modern",
+      "metrics": {
+        "glyphs": 218,
+        "kerning_pairs": 299,
+        "scale": "4x"
+      }
+    },
+    {
+      "id": "menu",
+      "title": "Party equipment and battle counters",
+      "category": "UI & Fonts",
+      "scene": "render-motion",
+      "preset": "1440p",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "2560x1440",
+        "vblank": 56460
+      },
+      "before": "menu-before.webp",
+      "after": "menu-after.webp",
+      "before_label": "PS1 bitmap",
+      "after_label": "BOF3 Modern",
+      "metrics": {
+        "glyphs": 218,
+        "kerning_pairs": 299,
+        "scale": "4x"
+      }
+    },
+    {
+      "id": "name-entry",
+      "title": "Name entry and coloured text",
+      "category": "UI & Fonts",
+      "scene": "new-game",
+      "preset": "1440p",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "2560x1440",
+        "vblank": 3370
+      },
+      "before": "name-entry-before.webp",
+      "after": "name-entry-after.webp",
+      "before_label": "PS1 bitmap",
+      "after_label": "BOF3 Modern",
+      "metrics": {
+        "glyphs": 218,
+        "kerning_pairs": 299,
+        "scale": "4x"
+      }
+    },
+    {
+      "id": "overlay",
+      "title": "Settings menu",
+      "category": "UI & Fonts",
+      "scene": "ui-open menu",
+      "preset": "1440p",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "2560x1440",
+        "vblank": 920
+      },
+      "before": "overlay-before.webp",
+      "after": "overlay-after.webp",
+      "before_label": "PS1 bitmap",
+      "after_label": "BOF3 Modern",
+      "metrics": {
+        "glyphs": 218,
+        "kerning_pairs": 299,
+        "scale": "4x"
+      }
+    },
+    {
+      "id": "font-specimen",
+      "title": "PS1 sheet, FontKit draft and BOF3 Modern at matched cap heights",
+      "category": "UI & Fonts",
+      "scene": "specimen",
+      "settings": {
+        "units_per_em": 1500,
+        "cap_height": 1100,
+        "x_height": 800
+      },
+      "clip": "font-specimen.webp",
+      "metrics": {
+        "glyphs": 218,
+        "kerning_pairs": 299,
+        "control_points": 1594
+      }
+    },
+    {
+      "id": "font-metrics",
+      "title": "Native size and baseline comparison",
+      "category": "UI & Fonts",
+      "scene": "specimen",
+      "settings": {
+        "units_per_em": 1500,
+        "cap_height": 1100,
+        "x_height": 800
+      },
+      "clip": "font-metrics.webp",
+      "metrics": {
+        "glyphs": 218,
+        "kerning_pairs": 299,
+        "control_points": 1594
+      }
+    },
+    {
+      "id": "font-alphabet",
+      "title": "Latin forms, symbols and kerning",
+      "category": "UI & Fonts",
+      "scene": "specimen",
+      "settings": {
+        "units_per_em": 1500,
+        "cap_height": 1100,
+        "x_height": 800
+      },
+      "clip": "font-alphabet.webp",
+      "metrics": {
+        "glyphs": 218,
+        "kerning_pairs": 299,
+        "control_points": 1594
+      }
+    }
+  ]
+}
