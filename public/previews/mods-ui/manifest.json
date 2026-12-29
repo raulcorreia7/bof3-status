@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "track": "mods-ui",
+  "title": "Mods Manager & Live Preview UI",
+  "base_commit": "31bd1c617a09d1411ebb8338f4abfffe5a9b28ce",
+  "commit": "1b3c0a80054c01cf09c8f7e6025d7976d7802ba1",
+  "entries": [
+    {
+      "id": "mods",
+      "title": "Mods overlay",
+      "category": "UI & Fonts",
+      "scene": "area/24",
+      "preset": "720p",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "vblank": 5700
+      },
+      "before": "mods-before.webp",
+      "after": "mods-after.webp",
+      "before_label": "Before",
+      "after_label": "Updated UI",
+      "zoom": "mods-peek.webp",
+      "metrics": {
+        "live_preview": "enabled",
+        "packs_loaded": 6
+      }
+    },
+    {
+      "id": "mods-peek",
+      "title": "Mods Live Preview dock (Peek)",
+      "category": "UI & Fonts",
+      "scene": "area/24",
+      "preset": "peek",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "vblank": 5700
+      },
+      "clip": "mods-peek.webp",
+      "metrics": {
+        "mode": "side-by-side dock",
+        "hold_for_before": true
+      }
+    },
+    {
+      "id": "display",
+      "title": "Display overlay",
+      "category": "UI & Fonts",
+      "scene": "area/24",
+      "preset": "720p",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "vblank": 5700
+      },
+      "before": "display-before.webp",
+      "after": "display-after.webp",
+      "before_label": "Before",
+      "after_label": "Updated UI",
+      "zoom": "display-peek.webp",
+      "metrics": {
+        "live_preview": "enabled",
+        "packs_loaded": 6
+      }
+    },
+    {
+      "id": "display-peek",
+      "title": "Display Live Preview dock (Peek)",
+      "category": "UI & Fonts",
+      "scene": "area/24",
+      "preset": "peek",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "vblank": 5700
+      },
+      "clip": "display-peek.webp",
+      "metrics": {
+        "mode": "side-by-side dock",
+        "hold_for_before": true
+      }
+    },
+    {
+      "id": "lighting",
+      "title": "Atmosphere and Lighting overlay",
+      "category": "UI & Fonts",
+      "scene": "area/24",
+      "preset": "720p",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "vblank": 5700
+      },
+      "before": "lighting-before.webp",
+      "after": "lighting-after.webp",
+      "before_label": "Before",
+      "after_label": "Updated UI",
+      "zoom": "lighting-peek.webp",
+      "metrics": {
+        "live_preview": "enabled",
+        "packs_loaded": 6
+      }
+    },
+    {
+      "id": "lighting-peek",
+      "title": "Atmosphere and Lighting Live Preview dock (Peek)",
+      "category": "UI & Fonts",
+      "scene": "area/24",
+      "preset": "peek",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "vblank": 5700
+      },
+      "clip": "lighting-peek.webp",
+      "metrics": {
+        "mode": "side-by-side dock",
+        "hold_for_before": true
+      }
+    },
+    {
+      "id": "weather-burst",
+      "title": "Weather sample burst (Embers outside battle)",
+      "category": "UI & Fonts",
+      "scene": "area/24",
+      "preset": "live-sample",
+      "settings": {
+        "ambient_particles": "strong",
+        "weather": "embers"
+      },
+      "clip": "weather-burst.webp",
+      "metrics": {
+        "resolution": "1280x720",
+        "renderer": "Vulkan"
+      }
+    },
+    {
+      "id": "spell-burst",
+      "title": "Spell preview burst (Fire particles outside battle)",
+      "category": "UI & Fonts",
+      "scene": "area/24",
+      "preset": "live-sample",
+      "settings": {
+        "spell_particles": "strong",
+        "battle_modern_fx": "balanced"
+      },
+      "clip": "spell-burst.webp",
+      "metrics": {
+        "resolution": "1280x720",
+        "renderer": "Vulkan"
+      }
+    }
+  ]
+}

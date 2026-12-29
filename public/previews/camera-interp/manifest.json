@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "track": "camera-interp",
+  "title": "High-Refresh Camera Interpolation",
+  "base_commit": "239ec3ae3413e30f349f323cde25a89c33cca09a",
+  "commit": "aa0a16ba7ea1e507b5f318f6a55efa7c59656ab3",
+  "entries": [
+    {
+      "id": "16x9-120",
+      "title": "Camera interpolation strip (16:9 widescreen at 120 Hz)",
+      "category": "Lighting & Shadows",
+      "scene": "16:9",
+      "preset": "120hz",
+      "settings": {
+        "renderer": "Vulkan",
+        "refresh": "120 Hz",
+        "frame_steps": 8448,
+        "validation": "0 VUIDs"
+      },
+      "clip": "16x9-120.webp",
+      "metrics": {
+        "pivot_drift": "0 px",
+        "jitter": "<0.000001 deg/step",
+        "full_frame_repeats": 0,
+        "vertex_match": "99.59%"
+      }
+    },
+    {
+      "id": "32x9-120",
+      "title": "Camera interpolation strip (32:9 super-ultrawide at 120 Hz)",
+      "category": "Lighting & Shadows",
+      "scene": "32:9",
+      "preset": "120hz",
+      "settings": {
+        "renderer": "Vulkan",
+        "refresh": "120 Hz",
+        "frame_steps": 8448,
+        "validation": "0 VUIDs"
+      },
+      "clip": "32x9-120.webp",
+      "metrics": {
+        "pivot_drift": "0 px",
+        "jitter": "<0.000001 deg/step",
+        "full_frame_repeats": 0,
+        "vertex_match": "99.59%"
+      }
+    },
+    {
+      "id": "21x9-120",
+      "title": "Camera interpolation strip (21:9 ultrawide at 120 Hz)",
+      "category": "Lighting & Shadows",
+      "scene": "21:9",
+      "preset": "120hz",
+      "settings": {
+        "renderer": "Vulkan",
+        "refresh": "120 Hz",
+        "frame_steps": 8448,
+        "validation": "0 VUIDs"
+      },
+      "clip": "21x9-120.webp",
+      "metrics": {
+        "pivot_drift": "0 px",
+        "jitter": "<0.000001 deg/step",
+        "full_frame_repeats": 0,
+        "vertex_match": "99.59%"
+      }
+    },
+    {
+      "id": "4x3-120",
+      "title": "Camera interpolation strip (4:3 classic aspect at 120 Hz)",
+      "category": "Lighting & Shadows",
+      "scene": "4:3",
+      "preset": "120hz",
+      "settings": {
+        "renderer": "Vulkan",
+        "refresh": "120 Hz",
+        "frame_steps": 8448,
+        "validation": "0 VUIDs"
+      },
+      "clip": "4x3-120.webp",
+      "metrics": {
+        "pivot_drift": "0 px",
+        "jitter": "<0.000001 deg/step",
+        "full_frame_repeats": 0,
+        "vertex_match": "99.59%"
+      }
+    }
+  ]
+}
