@@ -2,9 +2,114 @@
   "schema": 1,
   "track": "spell-vfx",
   "title": "Modern Spell & Battle VFX",
-  "base_commit": "239ec3ae3413e30f349f323cde25a89c33cca09a",
-  "commit": "c88e8842a25dce5d55ad5faebb4429df51d4e282",
+  "base_commit": "5cd91a68b5034fbbd509f8f04943e79b48f8c5a3",
+  "commit": "d673b3130f4882866d4a243c6fde3fe29ea8a403",
   "entries": [
+    {
+      "id": "093-inferno",
+      "title": "Inferno (integrated)",
+      "category": "Lighting & Shadows",
+      "scene": "integrated",
+      "preset": "build",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "960x720",
+        "vblank": 7645,
+        "ability_id": 93
+      },
+      "before": "093-inferno-before.webp",
+      "after": "093-inferno-after.webp",
+      "before_label": "Base",
+      "after_label": "Modern VFX",
+      "metrics": {
+        "changed_px": 409464,
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "120-whelp-breath",
+      "title": "Whelp Breath (integrated)",
+      "category": "Lighting & Shadows",
+      "scene": "integrated",
+      "preset": "build",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "960x720",
+        "vblank": 7585,
+        "ability_id": 120
+      },
+      "before": "120-whelp-breath-before.webp",
+      "after": "120-whelp-breath-after.webp",
+      "before_label": "Base",
+      "after_label": "Modern VFX",
+      "metrics": {
+        "changed_px": 440521,
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "096-blizzard",
+      "title": "Blizzard (integrated)",
+      "category": "Lighting & Shadows",
+      "scene": "integrated",
+      "preset": "build",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "960x720",
+        "vblank": 7525,
+        "ability_id": 96
+      },
+      "before": "096-blizzard-before.webp",
+      "after": "096-blizzard-after.webp",
+      "before_label": "Base",
+      "after_label": "Modern VFX",
+      "metrics": {
+        "changed_px": 390638,
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "098-lightning",
+      "title": "Lightning (integrated)",
+      "category": "Lighting & Shadows",
+      "scene": "integrated",
+      "preset": "build",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "960x720",
+        "vblank": 7585,
+        "ability_id": 98
+      },
+      "before": "098-lightning-before.webp",
+      "after": "098-lightning-after.webp",
+      "before_label": "Base",
+      "after_label": "Modern VFX",
+      "metrics": {
+        "changed_px": 447454,
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "105-kyrie",
+      "title": "Kyrie (integrated)",
+      "category": "Lighting & Shadows",
+      "scene": "integrated",
+      "preset": "build",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "960x720",
+        "vblank": 7525,
+        "ability_id": 105
+      },
+      "before": "105-kyrie-before.webp",
+      "after": "105-kyrie-after.webp",
+      "before_label": "Base",
+      "after_label": "Modern VFX",
+      "metrics": {
+        "changed_px": 482669,
+        "validation": "0 VUIDs"
+      }
+    },
     {
       "id": "046-firebreath",
       "title": "Firebreath",
@@ -22,7 +127,7 @@
       "before_label": "Vanilla / Off",
       "after_label": "Modern (strong)",
       "metrics": {
-        "changed_px": 187014,
+        "changed_px": 330595,
         "validation": "0 VUIDs"
       }
     },
@@ -43,112 +148,7 @@
       "before_label": "Vanilla / Off",
       "after_label": "Modern (strong)",
       "metrics": {
-        "changed_px": 187148,
-        "validation": "0 VUIDs"
-      }
-    },
-    {
-      "id": "066-tsunami",
-      "title": "Tsunami",
-      "category": "Lighting & Shadows",
-      "scene": "spell",
-      "preset": "strong",
-      "settings": {
-        "renderer": "Vulkan",
-        "resolution": "960x720",
-        "vblank": 7765,
-        "setting": "video.spell_particles"
-      },
-      "before": "066-tsunami-before.webp",
-      "after": "066-tsunami-after.webp",
-      "before_label": "Vanilla / Off",
-      "after_label": "Modern (strong)",
-      "metrics": {
-        "changed_px": 346499,
-        "validation": "0 VUIDs"
-      }
-    },
-    {
-      "id": "064-weretiger",
-      "title": "Weretiger",
-      "category": "Lighting & Shadows",
-      "scene": "spell",
-      "preset": "strong",
-      "settings": {
-        "renderer": "Vulkan",
-        "resolution": "960x720",
-        "vblank": 7745,
-        "setting": "video.spell_particles"
-      },
-      "before": "064-weretiger-before.webp",
-      "after": "064-weretiger-after.webp",
-      "before_label": "Vanilla / Off",
-      "after_label": "Modern (strong)",
-      "metrics": {
-        "changed_px": 232802,
-        "validation": "0 VUIDs"
-      }
-    },
-    {
-      "id": "070-heal",
-      "title": "Heal",
-      "category": "Lighting & Shadows",
-      "scene": "spell",
-      "preset": "strong",
-      "settings": {
-        "renderer": "Vulkan",
-        "resolution": "960x720",
-        "vblank": 7525,
-        "setting": "video.spell_particles"
-      },
-      "before": "070-heal-before.webp",
-      "after": "070-heal-after.webp",
-      "before_label": "Vanilla / Off",
-      "after_label": "Modern (strong)",
-      "metrics": {
-        "changed_px": 285271,
-        "validation": "0 VUIDs"
-      }
-    },
-    {
-      "id": "085-might",
-      "title": "Might",
-      "category": "Lighting & Shadows",
-      "scene": "spell",
-      "preset": "strong",
-      "settings": {
-        "renderer": "Vulkan",
-        "resolution": "960x720",
-        "vblank": 7645,
-        "setting": "video.spell_particles"
-      },
-      "before": "085-might-before.webp",
-      "after": "085-might-after.webp",
-      "before_label": "Vanilla / Off",
-      "after_label": "Modern (strong)",
-      "metrics": {
-        "changed_px": 274242,
-        "validation": "0 VUIDs"
-      }
-    },
-    {
-      "id": "battle-whelp-7585",
-      "title": "Whelp Breath (natural battle)",
-      "category": "Lighting & Shadows",
-      "scene": "battle",
-      "preset": "natural",
-      "settings": {
-        "renderer": "Vulkan",
-        "resolution": "960x720",
-        "vblank": 7585,
-        "setting": "build"
-      },
-      "before": "battle-whelp-7585-before.webp",
-      "after": "battle-whelp-7585-after.webp",
-      "before_label": "Vanilla / Off",
-      "after_label": "Modern VFX",
-      "metrics": {
-        "changed_px": 233208,
+        "changed_px": 340628,
         "validation": "0 VUIDs"
       }
     },
@@ -169,7 +169,7 @@
       "before_label": "Vanilla / Off",
       "after_label": "Modern (strong)",
       "metrics": {
-        "changed_px": 51694,
+        "changed_px": 51609,
         "validation": "0 VUIDs"
       }
     }

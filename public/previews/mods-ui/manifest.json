@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "track": "mods-ui",
-  "title": "Mods Manager & Live Preview UI",
-  "base_commit": "31bd1c617a09d1411ebb8338f4abfffe5a9b28ce",
-  "commit": "1b3c0a80054c01cf09c8f7e6025d7976d7802ba1",
+  "title": "Mods Manager & Live Preview UI (v2)",
+  "base_commit": "5cd91a68b5034fbbd509f8f04943e79b48f8c5a3",
+  "commit": "8964733382a3cd1d141e046e77d564120b961410",
   "entries": [
     {
       "id": "mods",
-      "title": "Mods overlay",
+      "title": "Mods overlay with bulk controls and focused profile",
       "category": "UI & Fonts",
       "scene": "area/24",
       "preset": "720p",
@@ -22,13 +22,13 @@
       "after_label": "Updated UI",
       "zoom": "mods-peek.webp",
       "metrics": {
-        "live_preview": "enabled",
-        "packs_loaded": 6
+        "packs_loaded": 6,
+        "validation": "0 VUIDs"
       }
     },
     {
-      "id": "mods-peek",
-      "title": "Mods Live Preview dock (Peek)",
+      "id": "lighting",
+      "title": "Atmosphere and Lighting Live Preview dock",
       "category": "UI & Fonts",
       "scene": "area/24",
       "preset": "peek",
@@ -37,36 +37,59 @@
         "resolution": "1280x720",
         "vblank": 5700
       },
-      "clip": "mods-peek.webp",
+      "before": "lighting-before.webp",
+      "after": "lighting-peek.webp",
+      "before_label": "Before",
+      "after_label": "Live Preview Peek",
       "metrics": {
         "mode": "side-by-side dock",
-        "hold_for_before": true
+        "hold_for_before": true,
+        "validation": "0 VUIDs"
       }
     },
     {
-      "id": "display",
-      "title": "Display overlay",
+      "id": "mods-200",
+      "title": "Mods banner at 200% UI scale",
       "category": "UI & Fonts",
       "scene": "area/24",
-      "preset": "720p",
+      "preset": "720p-200",
       "settings": {
         "renderer": "Vulkan",
         "resolution": "1280x720",
-        "vblank": 5700
+        "ui_scale": "200%"
       },
-      "before": "display-before.webp",
-      "after": "display-after.webp",
+      "before": "mods-before-200.webp",
+      "after": "mods-200.webp",
       "before_label": "Before",
-      "after_label": "Updated UI",
-      "zoom": "display-peek.webp",
+      "after_label": "200% polish",
       "metrics": {
-        "live_preview": "enabled",
-        "packs_loaded": 6
+        "ui_font": "modern",
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "lighting-peek-200",
+      "title": "Lighting Live Preview help at 200% UI scale",
+      "category": "UI & Fonts",
+      "scene": "area/24",
+      "preset": "peek-200",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "ui_scale": "200%"
+      },
+      "before": "lighting-before-200.webp",
+      "after": "lighting-peek-200.webp",
+      "before_label": "Before",
+      "after_label": "200% polish",
+      "metrics": {
+        "ui_font": "modern",
+        "validation": "0 VUIDs"
       }
     },
     {
       "id": "display-peek",
-      "title": "Display Live Preview dock (Peek)",
+      "title": "Display Live Preview dock (Space comparison)",
       "category": "UI & Fonts",
       "scene": "area/24",
       "preset": "peek",
@@ -78,33 +101,12 @@
       "clip": "display-peek.webp",
       "metrics": {
         "mode": "side-by-side dock",
-        "hold_for_before": true
+        "validation": "0 VUIDs"
       }
     },
     {
-      "id": "lighting",
-      "title": "Atmosphere and Lighting overlay",
-      "category": "UI & Fonts",
-      "scene": "area/24",
-      "preset": "720p",
-      "settings": {
-        "renderer": "Vulkan",
-        "resolution": "1280x720",
-        "vblank": 5700
-      },
-      "before": "lighting-before.webp",
-      "after": "lighting-after.webp",
-      "before_label": "Before",
-      "after_label": "Updated UI",
-      "zoom": "lighting-peek.webp",
-      "metrics": {
-        "live_preview": "enabled",
-        "packs_loaded": 6
-      }
-    },
-    {
-      "id": "lighting-peek",
-      "title": "Atmosphere and Lighting Live Preview dock (Peek)",
+      "id": "fx-peek",
+      "title": "Visual FX Live Preview dock with spell burst control",
       "category": "UI & Fonts",
       "scene": "area/24",
       "preset": "peek",
@@ -113,42 +115,10 @@
         "resolution": "1280x720",
         "vblank": 5700
       },
-      "clip": "lighting-peek.webp",
+      "clip": "fx-peek.webp",
       "metrics": {
         "mode": "side-by-side dock",
-        "hold_for_before": true
-      }
-    },
-    {
-      "id": "weather-burst",
-      "title": "Weather sample burst (Embers outside battle)",
-      "category": "UI & Fonts",
-      "scene": "area/24",
-      "preset": "live-sample",
-      "settings": {
-        "ambient_particles": "strong",
-        "weather": "embers"
-      },
-      "clip": "weather-burst.webp",
-      "metrics": {
-        "resolution": "1280x720",
-        "renderer": "Vulkan"
-      }
-    },
-    {
-      "id": "spell-burst",
-      "title": "Spell preview burst (Fire particles outside battle)",
-      "category": "UI & Fonts",
-      "scene": "area/24",
-      "preset": "live-sample",
-      "settings": {
-        "spell_particles": "strong",
-        "battle_modern_fx": "balanced"
-      },
-      "clip": "spell-burst.webp",
-      "metrics": {
-        "resolution": "1280x720",
-        "renderer": "Vulkan"
+        "validation": "0 VUIDs"
       }
     }
   ]
