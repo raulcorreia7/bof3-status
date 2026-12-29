@@ -6,9 +6,17 @@
       "title": "Adult Ryu 3D Character Studio",
       "category": "3D Models",
       "kind": "viewer",
-      "summary": "Interactive GLB studio viewer (0.733 mean IoU; 090: 0.730, 270: 0.747) with 33 bones, 34,888 triangles, 117 animation clips, and 0 Khronos errors or warnings.",
+      "summary": "Interactive GLB studio viewer (0.733 mean IoU; 090: 0.730, 270: 0.747) with Adult Ryu hard-cel final polish (commit f57799c): battle tunic identical-RGB flat-cel flatness recovered 7.9x (4.4% -> 35.1%, Diorama 23.6% vs retail 26.1%), tucked World Map wrists, olive tunic hem, continuous stance blade with zero Diorama flecks, 33 bones, 34,888 triangles, 117 clips, and 0 Khronos errors or warnings.",
       "viewer": "ryu-adult-3d/viewer.html",
       "renders": [
+        {
+          "title": "Hard-cel look pass",
+          "src": "ryu-adult-3d/renders/hard-cel-look-pass.webp"
+        },
+        {
+          "title": "Hard-cel Diorama",
+          "src": "ryu-adult-3d/renders/hard-cel-diorama.webp"
+        },
         {
           "title": "Studio turntable",
           "src": "ryu-adult-3d/renders/turntable.webp"
@@ -20,6 +28,7 @@
       ],
       "metrics": {
         "mean_iou": "0.733 (090: 0.730, 270: 0.747)",
+        "flat_cel_recovery": "7.9x (4.4% -> 35.1%, Diorama 23.6% vs retail 26.1%)",
         "bones": 33,
         "triangles": 34888,
         "clips": 117,
@@ -33,7 +42,7 @@
       "category": "Asset Packs",
       "kind": "manifest",
       "manifest": "modern-assets/manifest.json",
-      "summary": "All 254 verified high-resolution environment, battle, and UI icon packs across 12 scenes with 2x and 4x detail crops (median pack-only MAE 1.54 -> 7.74, Yraall 1.45 -> 12.09, Myria Station 2.35 -> 19.25, 0 VUIDs, 12/12 Vanilla exact)."
+      "summary": "2D-native 4x sprite pilot (55,558 palette-locked keys with segmented normals/ORM), 306 inventory slots unified into 24 consistent JRPG category silhouettes + 17 UI keys, actor-follow fill removed with actor normal/specular/rim restrained to 0.65 / 0.12 / 0, plus all 254 verified Wave 3 packs across 12 scenes (0 VUIDs, 12/12 Vanilla exact)."
     },
     {
       "id": "radiance-bleed",
@@ -82,6 +91,22 @@
       "kind": "manifest",
       "manifest": "mods-ui/manifest.json",
       "summary": "Redesigned Mods manager, Display, Atmosphere, and Visual FX overlays with bulk controls, Live Preview Peek docks, and 200% scale polish across 12 Vulkan captures (0 VUIDs)."
+    },
+    {
+      "id": "elevator-fix",
+      "title": "Elevator Shimmer & Texture Fix",
+      "category": "Bugfixes",
+      "kind": "manifest",
+      "manifest": "elevator-fix/manifest.json",
+      "summary": "Eliminates field elevator shimmer and texture flicker (commit 70a6e693): Area 031 Dauna roof jitter 0.2256 -> 0.00855 px, Area 186 Myria deck edge every-VBlank peak RGB flicker 73 -> 3 across 17 frames in all 30 enhanced combinations, 156/156 Vanilla frames byte-identical, 0 VUIDs."
+    },
+    {
+      "id": "gaist-widescreen",
+      "title": "Typed Boss SpriteCompletion & Widescreen Edge-Anchor Framing",
+      "category": "Bugfixes",
+      "kind": "manifest",
+      "manifest": "gaist-widescreen/manifest.json",
+      "summary": "Foundational typed boss SpriteCompletion and widescreen edge-anchor framing (commit 27df10cd): all 200 areas and 55 scripted encounters audited (69,754 pose entries), Gaist (fight 35) and Sample 9 (fight 47) edge-anchored cleanly, Dragon Lord donor registry preserved, 688 Vulkan runs with 0 VUIDs."
     },
     {
       "id": "gaist-fix",
