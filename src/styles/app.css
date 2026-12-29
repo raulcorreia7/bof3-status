@@ -25,9 +25,12 @@
 @layer base {
   html {
     scroll-padding-top: 0.75rem;
+    overflow-x: clip;
   }
   body {
     @apply bg-bg text-ink font-sans text-base/normal;
+    overflow-x: clip;
+    touch-action: pan-y;
   }
   a {
     @apply text-accent hover:underline;
@@ -45,7 +48,7 @@
     @apply rounded-md border border-line bg-card px-4 py-3;
   }
   .btn {
-    @apply inline-block cursor-pointer rounded-md border border-line bg-card px-2.5 py-1 text-sm whitespace-nowrap text-ink hover:border-accent hover:no-underline;
+    @apply inline-flex cursor-pointer items-center justify-center rounded-md border border-line bg-card px-2.5 py-1 text-sm whitespace-nowrap text-ink hover:border-accent hover:no-underline;
   }
   .btn[aria-pressed="true"] {
     @apply border-accent text-accent;
@@ -55,6 +58,27 @@
   }
   .bar {
     @apply flex h-3 overflow-hidden rounded-sm bg-track *:block *:h-full;
+  }
+}
+
+@media (pointer: coarse), (max-width: 639px) {
+  .btn,
+  .link,
+  input[type="search"],
+  select,
+  nav[aria-label="Sections"] a,
+  .function-table th button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  input[type="search"],
+  select {
+    display: block;
+    font-size: 16px;
+  }
+  .function-table th button {
+    padding: 0 0.5rem;
   }
 }
 

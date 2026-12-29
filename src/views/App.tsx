@@ -75,7 +75,7 @@ function Layout() {
       </a>
       <div class="flex items-start">
         <div
-          class={`mx-auto max-w-5xl min-w-0 flex-1 px-4 pt-5 pb-16 ${
+          class={`mx-auto max-w-5xl min-w-0 flex-1 px-4 pt-5 pb-[max(4rem,env(safe-area-inset-bottom))] ${
             page.route.fn ? "max-xl:pb-[64vh]" : ""
           }`}
         >
@@ -110,7 +110,7 @@ function Header() {
   const page = usePage();
   return (
     <header>
-      <div class="flex items-start justify-between gap-3">
+      <div class="flex flex-wrap items-start justify-between gap-2.5 sm:gap-3">
         <h1 class="text-2xl leading-tight font-bold max-sm:text-xl">
           <Jump class="text-ink hover:no-underline" to={{ view: HOME.view }}>
             Breath of Fire III decompilation
@@ -121,7 +121,10 @@ function Header() {
         </button>
       </div>
       <p class="mt-1 text-sm text-mute">US release (SLUS_004.22)</p>
-      <nav class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Sections">
+      <nav
+        class="mt-3 flex flex-wrap gap-x-4 gap-y-0.5 text-sm sm:gap-y-1"
+        aria-label="Sections"
+      >
         <For each={SECTIONS}>
           {(section) => (
             <Jump to={{ view: HOME.view }} scroll={section.id}>
@@ -283,6 +286,7 @@ function Sections() {
 function HomeMap() {
   const page = usePage();
   const viewport = useViewport();
+  const chartHeight = () => (viewport.narrow() ? 420 : 540);
   const option = createMemo(() =>
     treemapOption(
       overviewTree(
@@ -290,7 +294,7 @@ function HomeMap() {
         page.tokens,
         page.route.by,
         Math.min(viewport.width() - 32, 992),
-        viewport.narrow() ? 800 : 540,
+        chartHeight(),
       ),
       page.tokens,
     )
@@ -331,7 +335,7 @@ function HomeMap() {
       </ul>
       <Chart
         option={option()}
-        height={viewport.narrow() ? 800 : 540}
+        height={chartHeight()}
         label="Treemap of game parts and images, with linked PsyQ SDK code"
         onClick={onClick}
         replace

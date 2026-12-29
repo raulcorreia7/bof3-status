@@ -68,12 +68,13 @@ export function Inspector() {
   return (
     <Show when={page.route.fn}>
       <aside
-        class="sticky top-0 h-screen w-100 max-w-full flex-none self-start overflow-auto border-l border-line bg-card p-4 focus:outline-none max-xl:fixed max-xl:inset-x-0 max-xl:top-auto max-xl:bottom-0 max-xl:z-20 max-xl:h-[62vh] max-xl:w-auto max-xl:rounded-t-xl max-xl:border max-xl:shadow-[0_-8px_24px_rgb(0_0_0/0.35)]"
+        class="sticky top-0 h-screen w-100 max-w-full flex-none self-start overflow-auto border-l border-line bg-card p-4 focus:outline-none max-xl:fixed max-xl:inset-x-0 max-xl:top-auto max-xl:bottom-0 max-xl:z-20 max-xl:h-[62dvh] max-xl:w-auto max-xl:rounded-t-xl max-xl:border max-xl:pt-2.5 max-xl:pb-[max(1rem,env(safe-area-inset-bottom))] max-xl:shadow-[0_-8px_24px_rgb(0_0_0/0.35)]"
         ref={panel}
         tabIndex={-1}
         aria-label={`File: ${title()}`}
         data-inspector
       >
+        <div class="mx-auto mb-2 h-1 w-10 rounded-full bg-line xl:hidden" aria-hidden="true" />
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <div class="text-sm text-mute">File</div>
