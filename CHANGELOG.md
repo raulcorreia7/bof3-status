@@ -19,3 +19,4 @@ software release.
 - Removed the links to the private workspace from `README.md`, `AGENTS.md`, `CONTRIBUTING.md` and
   `docs/develop.md`. Setup now starts from a plain clone, and publishing fresh progress uses
   `make report` in `bof3-decomp` plus `gh`.
+- Removed a duplicated `progress` release paragraph from `docs/develop.md`.
