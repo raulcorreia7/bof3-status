@@ -13,9 +13,7 @@
     "site",
     ".vite",
     "package-lock.json",
-    "data/report.json",
-    "public/previews/ryu-adult-3d/manifest.json",
-    "public/previews/modern-assets/manifest.json"
+    "data/report.json"
   ],
   "plugins": [
     "https://plugins.dprint.dev/typescript-0.104.1.wasm@320b81a5b2fe4af3f492432ff1fd6f83a01fd424f7e7ab36642eea6ddd1543d7",
