@@ -1,76 +1,13 @@
 {
   "schema": 1,
   "track": "modern-font",
-  "title": "BOF3 Modern Font & 1440p UI",
-  "base_commit": "239ec3ae3413e30f349f323cde25a89c33cca09a",
-  "commit": "170d3849da22825f31c3575d59d134aa6d6f6e96",
+  "title": "BOF3 Modern Built-in Fonts (Regular & Bold)",
+  "base_commit": "5cd91a68b5034fbbd509f8f04943e79b48f8c5a3",
+  "commit": "8795c8baf18650125e523cf289a344062138c0a8",
   "entries": [
     {
-      "id": "dialogue",
-      "title": "Yraall Road dialogue",
-      "category": "UI & Fonts",
-      "scene": "render-motion",
-      "preset": "1440p",
-      "settings": {
-        "renderer": "Vulkan",
-        "resolution": "2560x1440",
-        "vblank": 54374
-      },
-      "before": "dialogue-before.webp",
-      "after": "dialogue-after.webp",
-      "before_label": "PS1 bitmap",
-      "after_label": "BOF3 Modern",
-      "metrics": {
-        "glyphs": 218,
-        "kerning_pairs": 299,
-        "scale": "4x"
-      }
-    },
-    {
-      "id": "menu",
-      "title": "Party equipment and battle counters",
-      "category": "UI & Fonts",
-      "scene": "render-motion",
-      "preset": "1440p",
-      "settings": {
-        "renderer": "Vulkan",
-        "resolution": "2560x1440",
-        "vblank": 56460
-      },
-      "before": "menu-before.webp",
-      "after": "menu-after.webp",
-      "before_label": "PS1 bitmap",
-      "after_label": "BOF3 Modern",
-      "metrics": {
-        "glyphs": 218,
-        "kerning_pairs": 299,
-        "scale": "4x"
-      }
-    },
-    {
-      "id": "name-entry",
-      "title": "Name entry and coloured text",
-      "category": "UI & Fonts",
-      "scene": "new-game",
-      "preset": "1440p",
-      "settings": {
-        "renderer": "Vulkan",
-        "resolution": "2560x1440",
-        "vblank": 3370
-      },
-      "before": "name-entry-before.webp",
-      "after": "name-entry-after.webp",
-      "before_label": "PS1 bitmap",
-      "after_label": "BOF3 Modern",
-      "metrics": {
-        "glyphs": 218,
-        "kerning_pairs": 299,
-        "scale": "4x"
-      }
-    },
-    {
       "id": "overlay",
-      "title": "Settings menu",
+      "title": "Settings menu (1440p)",
       "category": "UI & Fonts",
       "scene": "ui-open menu",
       "preset": "1440p",
@@ -81,63 +18,86 @@
       },
       "before": "overlay-before.webp",
       "after": "overlay-after.webp",
-      "before_label": "PS1 bitmap",
-      "after_label": "BOF3 Modern",
+      "before_label": "Classic (game)",
+      "after_label": "BOF3 Modern (built-in)",
       "metrics": {
+        "weights": "Regular + Bold",
         "glyphs": 218,
         "kerning_pairs": 299,
-        "scale": "4x"
+        "validation": "0 VUIDs"
       }
     },
     {
-      "id": "font-specimen",
-      "title": "PS1 sheet, FontKit draft and BOF3 Modern at matched cap heights",
+      "id": "mods",
+      "title": "Mods overlay and badges (1440p)",
       "category": "UI & Fonts",
-      "scene": "specimen",
+      "scene": "ui-open mods",
+      "preset": "1440p",
       "settings": {
-        "units_per_em": 1500,
-        "cap_height": 1100,
-        "x_height": 800
+        "renderer": "Vulkan",
+        "resolution": "2560x1440",
+        "vblank": 920
       },
-      "clip": "font-specimen.webp",
+      "before": "mods-before.webp",
+      "after": "mods-after.webp",
+      "before_label": "Classic (game)",
+      "after_label": "BOF3 Modern (built-in)",
       "metrics": {
+        "weights": "Regular + Bold",
         "glyphs": 218,
         "kerning_pairs": 299,
-        "control_points": 1594
+        "validation": "0 VUIDs"
       }
     },
     {
-      "id": "font-metrics",
-      "title": "Native size and baseline comparison",
+      "id": "font-weights",
+      "title": "Built-in Regular (400) and Bold (700) weights at five sizes",
       "category": "UI & Fonts",
       "scene": "specimen",
       "settings": {
-        "units_per_em": 1500,
         "cap_height": 1100,
-        "x_height": 800
+        "x_height": 800,
+        "sizes_px": "12, 18, 24, 48, 96"
       },
-      "clip": "font-metrics.webp",
+      "clip": "font-weights.webp",
       "metrics": {
+        "weights": "Regular + Bold",
         "glyphs": 218,
-        "kerning_pairs": 299,
-        "control_points": 1594
+        "kerning_pairs": 299
       }
     },
     {
-      "id": "font-alphabet",
-      "title": "Latin forms, symbols and kerning",
+      "id": "overlay-200",
+      "title": "Settings menu at 720p and 200% UI scale",
       "category": "UI & Fonts",
-      "scene": "specimen",
+      "scene": "ui-open menu",
+      "preset": "720p-200",
       "settings": {
-        "units_per_em": 1500,
-        "cap_height": 1100,
-        "x_height": 800
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "ui_scale": "200%"
       },
-      "clip": "font-alphabet.webp",
+      "clip": "overlay-200.webp",
       "metrics": {
-        "glyphs": 218,
-        "kerning_pairs": 299,
-        "control_points": 1594
+        "weights": "Regular + Bold",
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "mods-200",
+      "title": "Mods overlay at 720p and 200% UI scale",
+      "category": "UI & Fonts",
+      "scene": "ui-open mods",
+      "preset": "720p-200",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "ui_scale": "200%"
+      },
+      "clip": "mods-200.webp",
+      "metrics": {
+        "weights": "Regular + Bold",
+        "validation": "0 VUIDs"
       }
     }
   ]

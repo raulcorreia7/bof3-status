@@ -2,9 +2,28 @@
   "schema": 1,
   "track": "camera-interp",
   "title": "High-Refresh Camera Interpolation",
-  "base_commit": "239ec3ae3413e30f349f323cde25a89c33cca09a",
-  "commit": "aa0a16ba7ea1e507b5f318f6a55efa7c59656ab3",
+  "base_commit": "5cd91a68b5034fbbd509f8f04943e79b48f8c5a3",
+  "commit": "ff55fde649027462c5af4ea616dd88157eb275a3",
   "entries": [
+    {
+      "id": "world-map-60hz-v2",
+      "title": "World Map 60 Hz camera interpolation comparison (94-frame animated WebP)",
+      "category": "Lighting & Shadows",
+      "scene": "world-map",
+      "preset": "60hz-v2",
+      "settings": {
+        "renderer": "Vulkan",
+        "refresh": "60 Hz",
+        "frames": 94,
+        "validation": "0 VUIDs"
+      },
+      "clip": "world-map-60hz-v2.webp",
+      "metrics": {
+        "world_map_variation": "-72% (0.41609 -> 0.11468)",
+        "pivot_drift": "0 px",
+        "jitter": "<0.000001 deg/step"
+      }
+    },
     {
       "id": "16x9-120",
       "title": "Camera interpolation strip (16:9 widescreen at 120 Hz)",

@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "track": "dark-lab-dev-room",
-  "title": "Dark Chrysm Lab & Gaist Forge Lighting",
-  "base_commit": "239ec3ae3413e30f349f323cde25a89c33cca09a",
-  "commit": "9b855537abbb066e90f84e97db108a8f24c3b7f7",
+  "title": "Dark Chrysm Lab v2 Lighting",
+  "base_commit": "5cd91a68b5034fbbd509f8f04943e79b48f8c5a3",
+  "commit": "a525c6afb94c1d67af1c5c1008fadb9f7a5c7b2d",
   "entries": [
     {
       "id": "hub-diorama",
-      "title": "Dark Chrysm Lab (Diorama)",
+      "title": "Dark Chrysm Lab hub (Diorama: colored obelisk GI bounce and multidirectional shadows)",
       "category": "Lighting & Shadows",
       "scene": "hub",
       "preset": "diorama",
@@ -15,7 +15,8 @@
         "renderer": "Vulkan",
         "resolution": "2560x1440",
         "vblank": 4250,
-        "modern_lighting": true
+        "radiance_cascades": "high",
+        "soft_shadows": "high"
       },
       "before": "hub-diorama-before.webp",
       "after": "hub-diorama-after.webp",
@@ -25,19 +26,20 @@
       }
     },
     {
-      "id": "hub-hd2d_plus",
-      "title": "Dark Chrysm Lab (2D HD+)",
+      "id": "hub-hd2d",
+      "title": "Dark Chrysm Lab hub (2D HD: colored obelisk GI bounce and multidirectional shadows)",
       "category": "Lighting & Shadows",
       "scene": "hub",
-      "preset": "hd2d_plus",
+      "preset": "hd2d",
       "settings": {
         "renderer": "Vulkan",
         "resolution": "2560x1440",
         "vblank": 4250,
-        "modern_lighting": true
+        "radiance_cascades": "high",
+        "soft_shadows": "high"
       },
-      "before": "hub-hd2d_plus-before.webp",
-      "after": "hub-hd2d_plus-after.webp",
+      "before": "hub-hd2d-before.webp",
+      "after": "hub-hd2d-after.webp",
       "metrics": {
         "validation": "0 VUIDs",
         "aspect": "16:9"
@@ -45,7 +47,7 @@
     },
     {
       "id": "hub-vanilla",
-      "title": "Dark Chrysm Lab (Vanilla)",
+      "title": "Dark Chrysm Lab hub (Vanilla: colored obelisk GI bounce and illuminated console art)",
       "category": "Lighting & Shadows",
       "scene": "hub",
       "preset": "vanilla",
@@ -53,7 +55,8 @@
         "renderer": "Vulkan",
         "resolution": "2560x1440",
         "vblank": 4250,
-        "modern_lighting": true
+        "radiance_cascades": "high",
+        "soft_shadows": "high"
       },
       "before": "hub-vanilla-before.webp",
       "after": "hub-vanilla-after.webp",
@@ -64,7 +67,7 @@
     },
     {
       "id": "observatory-diorama",
-      "title": "Dark Lab observatory (Diorama)",
+      "title": "Dark Lab observatory (Diorama: illuminated console art and multidirectional shadows)",
       "category": "Lighting & Shadows",
       "scene": "observatory",
       "preset": "diorama",
@@ -72,7 +75,8 @@
         "renderer": "Vulkan",
         "resolution": "2560x1440",
         "vblank": 4250,
-        "modern_lighting": true
+        "radiance_cascades": "high",
+        "soft_shadows": "high"
       },
       "before": "observatory-diorama-before.webp",
       "after": "observatory-diorama-after.webp",
@@ -82,19 +86,20 @@
       }
     },
     {
-      "id": "observatory-hd2d_plus",
-      "title": "Dark Lab observatory (2D HD+)",
+      "id": "observatory-hd2d",
+      "title": "Dark Lab observatory (2D HD: illuminated console art and colored obelisk GI bounce)",
       "category": "Lighting & Shadows",
       "scene": "observatory",
-      "preset": "hd2d_plus",
+      "preset": "hd2d",
       "settings": {
         "renderer": "Vulkan",
         "resolution": "2560x1440",
         "vblank": 4250,
-        "modern_lighting": true
+        "radiance_cascades": "high",
+        "soft_shadows": "high"
       },
-      "before": "observatory-hd2d_plus-before.webp",
-      "after": "observatory-hd2d_plus-after.webp",
+      "before": "observatory-hd2d-before.webp",
+      "after": "observatory-hd2d-after.webp",
       "metrics": {
         "validation": "0 VUIDs",
         "aspect": "16:9"
@@ -102,7 +107,7 @@
     },
     {
       "id": "observatory-vanilla",
-      "title": "Dark Lab observatory (Vanilla)",
+      "title": "Dark Lab observatory (Vanilla: illuminated console art and GI bounce)",
       "category": "Lighting & Shadows",
       "scene": "observatory",
       "preset": "vanilla",
@@ -110,29 +115,11 @@
         "renderer": "Vulkan",
         "resolution": "2560x1440",
         "vblank": 4250,
-        "modern_lighting": true
+        "radiance_cascades": "high",
+        "soft_shadows": "high"
       },
       "before": "observatory-vanilla-before.webp",
       "after": "observatory-vanilla-after.webp",
-      "metrics": {
-        "validation": "0 VUIDs",
-        "aspect": "16:9"
-      }
-    },
-    {
-      "id": "gaist-vanilla",
-      "title": "Gaist forge, encounter 35 (Vanilla)",
-      "category": "Lighting & Shadows",
-      "scene": "gaist",
-      "preset": "vanilla",
-      "settings": {
-        "renderer": "Vulkan",
-        "resolution": "1920x1080",
-        "vblank": 4568,
-        "modern_lighting": true
-      },
-      "before": "gaist-vanilla-before.webp",
-      "after": "gaist-vanilla-after.webp",
       "metrics": {
         "validation": "0 VUIDs",
         "aspect": "16:9"

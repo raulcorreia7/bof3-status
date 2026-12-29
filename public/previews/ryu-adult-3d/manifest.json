@@ -1275,7 +1275,7 @@
       "bank": "BPLD247",
       "id": 0,
       "page": 0,
-      "yaw": -42,
+      "yaw": 46,
       "steps": [
         [
           3,
@@ -1337,7 +1337,7 @@
       "bank": "BPLD247",
       "id": 1,
       "page": 1,
-      "yaw": 46,
+      "yaw": -142,
       "steps": [
         [
           3,
@@ -1399,7 +1399,7 @@
       "bank": "BPLD247",
       "id": 2,
       "page": 2,
-      "yaw": -42,
+      "yaw": 52,
       "steps": [
         [
           2,
@@ -1438,7 +1438,7 @@
       "bank": "BPLD247",
       "id": 3,
       "page": 3,
-      "yaw": -42,
+      "yaw": 46,
       "steps": [
         [
           2,
@@ -1579,7 +1579,7 @@
       "bank": "BPLD247",
       "id": 4,
       "page": 4,
-      "yaw": -42,
+      "yaw": 46,
       "steps": [
         [
           2,
@@ -1726,7 +1726,7 @@
       "bank": "BPLD247",
       "id": 5,
       "page": 5,
-      "yaw": -42,
+      "yaw": 73,
       "steps": [
         [
           1,
@@ -2038,7 +2038,7 @@
       "bank": "BPLD247",
       "id": 11,
       "page": 11,
-      "yaw": -42,
+      "yaw": 36,
       "steps": [
         [
           3,
@@ -2180,7 +2180,7 @@
       "bank": "BPLD247",
       "id": 13,
       "page": 13,
-      "yaw": -42,
+      "yaw": 46,
       "steps": [
         [
           1,
@@ -2792,7 +2792,7 @@
       "bank": "BPLU247",
       "id": 0,
       "page": 0,
-      "yaw": -138,
+      "yaw": 46,
       "steps": [
         [
           3,
@@ -2854,7 +2854,7 @@
       "bank": "BPLU247",
       "id": 1,
       "page": 1,
-      "yaw": -50,
+      "yaw": -142,
       "steps": [
         [
           3,
@@ -2916,7 +2916,7 @@
       "bank": "BPLU247",
       "id": 2,
       "page": 2,
-      "yaw": -138,
+      "yaw": 116,
       "steps": [
         [
           2,
@@ -3243,7 +3243,7 @@
       "bank": "BPLU247",
       "id": 5,
       "page": 5,
-      "yaw": -138,
+      "yaw": 135,
       "steps": [
         [
           1,
@@ -3555,7 +3555,7 @@
       "bank": "BPLU247",
       "id": 11,
       "page": 11,
-      "yaw": -138,
+      "yaw": 63,
       "steps": [
         [
           3,
@@ -5204,7 +5204,7 @@
       "bank": "PL247",
       "id": 38,
       "page": 11,
-      "yaw": -45,
+      "yaw": 55,
       "steps": [
         [
           2,
@@ -6748,18 +6748,84 @@
     }
   ],
   "fps": 60,
-  "bones": 31,
-  "triangles": 34808,
+  "bones": 33,
+  "triangles": 34888,
   "stress": {
     "linear": [
+      {
+        "clip": "BPLD247_02_Guard",
+        "tick": 6,
+        "flips": 0,
+        "collapsed": 0,
+        "maxStretch": 1.5958,
+        "peakGroup": "Elbow.R",
+        "intersectionPairs": {
+          "Portrait / Wardrobe": 249,
+          "Blade \u2022 prop / Portrait": 0,
+          "Blade \u2022 prop / Wardrobe": 1136
+        }
+      },
+      {
+        "clip": "BPLD247_05_Critical",
+        "tick": 4,
+        "flips": 0,
+        "collapsed": 0,
+        "maxStretch": 1.2826,
+        "peakGroup": "Hem.R",
+        "intersectionPairs": {
+          "Portrait / Wardrobe": 636,
+          "Blade \u2022 prop / Portrait": 0,
+          "Blade \u2022 prop / Wardrobe": 827
+        }
+      },
+      {
+        "clip": "BPLD247_05_Critical",
+        "tick": 10,
+        "flips": 0,
+        "collapsed": 0,
+        "maxStretch": 1.2972,
+        "peakGroup": "Hem.L",
+        "intersectionPairs": {
+          "Portrait / Wardrobe": 607,
+          "Blade \u2022 prop / Portrait": 0,
+          "Blade \u2022 prop / Wardrobe": 827
+        }
+      },
+      {
+        "clip": "BPLU247_10_KO",
+        "tick": 0,
+        "flips": 0,
+        "collapsed": 0,
+        "maxStretch": 1.2109,
+        "peakGroup": "Hem.R",
+        "intersectionPairs": {
+          "Portrait / Wardrobe": 188,
+          "Blade \u2022 prop / Portrait": 0,
+          "Blade \u2022 prop / Wardrobe": 834
+        }
+      },
+      {
+        "clip": "BPLU247_11_Victory",
+        "tick": 13,
+        "flips": 0,
+        "collapsed": 0,
+        "maxStretch": 1.2923,
+        "peakGroup": "Elbow.R",
+        "intersectionPairs": {
+          "Portrait / Wardrobe": 158,
+          "Blade \u2022 prop / Portrait": 0,
+          "Blade \u2022 prop / Wardrobe": 1119
+        }
+      },
       {
         "clip": "PL247_02_Idle",
         "tick": 0,
         "flips": 0,
         "collapsed": 0,
-        "maxStretch": 1.1304,
+        "maxStretch": 1.2109,
+        "peakGroup": "Hem.R",
         "intersectionPairs": {
-          "Portrait / Wardrobe": 296
+          "Portrait / Wardrobe": 309
         }
       },
       {
@@ -6767,9 +6833,10 @@
         "tick": 0,
         "flips": 0,
         "collapsed": 0,
-        "maxStretch": 1.2108,
+        "maxStretch": 1.2109,
+        "peakGroup": "Hem.R",
         "intersectionPairs": {
-          "Portrait / Wardrobe": 219
+          "Portrait / Wardrobe": 352
         }
       },
       {
@@ -6777,11 +6844,12 @@
         "tick": 7,
         "flips": 0,
         "collapsed": 0,
-        "maxStretch": 1.269,
+        "maxStretch": 1.3156,
+        "peakGroup": "Elbow.L",
         "intersectionPairs": {
-          "Portrait / Wardrobe": 166,
+          "Portrait / Wardrobe": 219,
           "Blade \u2022 prop / Portrait": 0,
-          "Blade \u2022 prop / Wardrobe": 1550
+          "Blade \u2022 prop / Wardrobe": 1167
         }
       },
       {
@@ -6790,32 +6858,9 @@
         "flips": 0,
         "collapsed": 0,
         "maxStretch": 1.5958,
+        "peakGroup": "Elbow.L",
         "intersectionPairs": {
-          "Portrait / Wardrobe": 297
-        }
-      },
-      {
-        "clip": "BPLD247_05_Critical",
-        "tick": 10,
-        "flips": 0,
-        "collapsed": 0,
-        "maxStretch": 1.234,
-        "intersectionPairs": {
-          "Portrait / Wardrobe": 206,
-          "Blade \u2022 prop / Portrait": 0,
-          "Blade \u2022 prop / Wardrobe": 1030
-        }
-      },
-      {
-        "clip": "BPLU247_10_KO",
-        "tick": 0,
-        "flips": 0,
-        "collapsed": 0,
-        "maxStretch": 1.2108,
-        "intersectionPairs": {
-          "Portrait / Wardrobe": 180,
-          "Blade \u2022 prop / Portrait": 0,
-          "Blade \u2022 prop / Wardrobe": 1027
+          "Portrait / Wardrobe": 310
         }
       },
       {
@@ -6824,8 +6869,9 @@
         "flips": 0,
         "collapsed": 0,
         "maxStretch": 1.3562,
+        "peakGroup": "Elbow.R",
         "intersectionPairs": {
-          "Portrait / Wardrobe": 218
+          "Portrait / Wardrobe": 228
         }
       },
       {
@@ -6833,21 +6879,88 @@
         "tick": 5,
         "flips": 0,
         "collapsed": 0,
-        "maxStretch": 1.2923,
+        "maxStretch": 1.2972,
+        "peakGroup": "Hem.R",
         "intersectionPairs": {
-          "Portrait / Wardrobe": 596
+          "Portrait / Wardrobe": 734
         }
       }
     ],
     "dualQuaternion": [
       {
+        "clip": "BPLD247_02_Guard",
+        "tick": 6,
+        "flips": 0,
+        "collapsed": 0,
+        "maxStretch": 1.579,
+        "peakGroup": "Elbow.R",
+        "intersectionPairs": {
+          "Portrait / Wardrobe": 249,
+          "Blade \u2022 prop / Portrait": 0,
+          "Blade \u2022 prop / Wardrobe": 1130
+        }
+      },
+      {
+        "clip": "BPLD247_05_Critical",
+        "tick": 4,
+        "flips": 0,
+        "collapsed": 0,
+        "maxStretch": 1.2867,
+        "peakGroup": "Hem.L",
+        "intersectionPairs": {
+          "Portrait / Wardrobe": 636,
+          "Blade \u2022 prop / Portrait": 0,
+          "Blade \u2022 prop / Wardrobe": 827
+        }
+      },
+      {
+        "clip": "BPLD247_05_Critical",
+        "tick": 10,
+        "flips": 0,
+        "collapsed": 0,
+        "maxStretch": 1.3018,
+        "peakGroup": "Hem.L",
+        "intersectionPairs": {
+          "Portrait / Wardrobe": 607,
+          "Blade \u2022 prop / Portrait": 0,
+          "Blade \u2022 prop / Wardrobe": 827
+        }
+      },
+      {
+        "clip": "BPLU247_10_KO",
+        "tick": 0,
+        "flips": 0,
+        "collapsed": 0,
+        "maxStretch": 1.213,
+        "peakGroup": "Hem.R",
+        "intersectionPairs": {
+          "Portrait / Wardrobe": 188,
+          "Blade \u2022 prop / Portrait": 0,
+          "Blade \u2022 prop / Wardrobe": 834
+        }
+      },
+      {
+        "clip": "BPLU247_11_Victory",
+        "tick": 13,
+        "flips": 0,
+        "collapsed": 0,
+        "maxStretch": 1.2852,
+        "peakGroup": "Hem.L",
+        "intersectionPairs": {
+          "Portrait / Wardrobe": 158,
+          "Blade \u2022 prop / Portrait": 0,
+          "Blade \u2022 prop / Wardrobe": 1119
+        }
+      },
+      {
         "clip": "PL247_02_Idle",
         "tick": 0,
         "flips": 0,
         "collapsed": 0,
-        "maxStretch": 1.1264,
+        "maxStretch": 1.213,
+        "peakGroup": "Hem.R",
         "intersectionPairs": {
-          "Portrait / Wardrobe": 296
+          "Portrait / Wardrobe": 309
         }
       },
       {
@@ -6855,9 +6968,10 @@
         "tick": 0,
         "flips": 0,
         "collapsed": 0,
-        "maxStretch": 1.2024,
+        "maxStretch": 1.213,
+        "peakGroup": "Hem.R",
         "intersectionPairs": {
-          "Portrait / Wardrobe": 219
+          "Portrait / Wardrobe": 352
         }
       },
       {
@@ -6865,11 +6979,12 @@
         "tick": 7,
         "flips": 0,
         "collapsed": 0,
-        "maxStretch": 1.2573,
+        "maxStretch": 1.3016,
+        "peakGroup": "Elbow.L",
         "intersectionPairs": {
-          "Portrait / Wardrobe": 166,
+          "Portrait / Wardrobe": 219,
           "Blade \u2022 prop / Portrait": 0,
-          "Blade \u2022 prop / Wardrobe": 1550
+          "Blade \u2022 prop / Wardrobe": 1167
         }
       },
       {
@@ -6878,32 +6993,9 @@
         "flips": 0,
         "collapsed": 0,
         "maxStretch": 1.579,
+        "peakGroup": "Elbow.L",
         "intersectionPairs": {
-          "Portrait / Wardrobe": 297
-        }
-      },
-      {
-        "clip": "BPLD247_05_Critical",
-        "tick": 10,
-        "flips": 0,
-        "collapsed": 0,
-        "maxStretch": 1.2243,
-        "intersectionPairs": {
-          "Portrait / Wardrobe": 206,
-          "Blade \u2022 prop / Portrait": 0,
-          "Blade \u2022 prop / Wardrobe": 1030
-        }
-      },
-      {
-        "clip": "BPLU247_10_KO",
-        "tick": 0,
-        "flips": 0,
-        "collapsed": 0,
-        "maxStretch": 1.2024,
-        "intersectionPairs": {
-          "Portrait / Wardrobe": 180,
-          "Blade \u2022 prop / Portrait": 0,
-          "Blade \u2022 prop / Wardrobe": 1027
+          "Portrait / Wardrobe": 310
         }
       },
       {
@@ -6912,8 +7004,9 @@
         "flips": 0,
         "collapsed": 0,
         "maxStretch": 1.3404,
+        "peakGroup": "Elbow.R",
         "intersectionPairs": {
-          "Portrait / Wardrobe": 218
+          "Portrait / Wardrobe": 228
         }
       },
       {
@@ -6921,9 +7014,10 @@
         "tick": 5,
         "flips": 0,
         "collapsed": 0,
-        "maxStretch": 1.2794,
+        "maxStretch": 1.3018,
+        "peakGroup": "Hem.R",
         "intersectionPairs": {
-          "Portrait / Wardrobe": 596
+          "Portrait / Wardrobe": 734
         }
       }
     ]
@@ -6932,54 +7026,54 @@
     "angles": [
       {
         "degrees": 0,
-        "quad": 0.727,
+        "quad": 0.7693,
         "hull": 0.9203
       },
       {
         "degrees": 45,
-        "quad": 0.5841,
+        "quad": 0.7189,
         "hull": 0.6686
       },
       {
         "degrees": 90,
-        "quad": 0.4961,
+        "quad": 0.73,
         "hull": 1
       },
       {
         "degrees": 135,
-        "quad": 0.6671,
+        "quad": 0.7059,
         "hull": 0.6781
       },
       {
         "degrees": 180,
-        "quad": 0.7699,
+        "quad": 0.7361,
         "hull": 0.936
       },
       {
         "degrees": 225,
-        "quad": 0.6522,
+        "quad": 0.7387,
         "hull": 0.6616
       },
       {
         "degrees": 270,
-        "quad": 0.5308,
+        "quad": 0.7471,
         "hull": 1
       },
       {
         "degrees": 315,
-        "quad": 0.6432,
+        "quad": 0.718,
         "hull": 0.673
       }
     ],
     "method": "Tight alpha bounding box, centered, uniform height 128. No shadow. Fixed 16 degree elevation for rig. Hull uses 4 normalized cardinal masks at zero elevation. Right PS1 views are mirrored.",
-    "meanIoU": 0.6338,
+    "meanIoU": 0.733,
     "diagonalIoU": {
-      "quad": 0.6366,
+      "quad": 0.7204,
       "hull": 0.6703
     }
   },
   "embeddedTextures": 3,
-  "masterQuads": 17404,
+  "masterQuads": 17444,
   "coverage": {
     "sourceClips": 109,
     "embeddedClips": 117,
@@ -6992,6 +7086,12 @@
     "verifiedTimelines": 117
   },
   "status": "Pose study. Source timings are exact. Labels, poses and secondary motion are interpretations. The Study bank has authored timing.",
+  "boards": [
+    "renders/comparison.webp",
+    "renders/comparison.png",
+    "renders/turntable.webp",
+    "renders/turntable.png"
+  ],
   "stressMethod": "Blender Armature modes, visible meshes only. Edge stretch includes facial animation and prop scaling. Peak gives clip, tick and dominant joint. Flip test compares deformed triangle normals with weighted transformed bind normals. Intersections count BVH triangle pairs including grip, collar and other intentional contacts. Detached shells and zero clipping are not certified.",
   "skin": "Core GLB linear blend. Preview can blend dual quaternions on the two-weight rings. Nonuniform transformation scales are approximate.",
   "textures": {
@@ -7025,12 +7125,17 @@
     ],
     "decision": "Editable quad surfaces with keyed joint controls. The voxel baseline measures silhouettes only. No neural reconstruction or automatic rigging model was run."
   },
+  "validator": {
+    "validatorVersion": "2.0.0-dev.3.10",
+    "numErrors": 0,
+    "numWarnings": 0
+  },
   "poseSweep": {
     "linear": {
       "distinctCels": 600,
       "flips": 0,
       "collapsed": 0,
-      "maxStretch": 5.457,
+      "maxStretch": 5.3443,
       "peak": [
         "PL247_50_Startle",
         12,
@@ -7043,7 +7148,7 @@
       "distinctCels": 600,
       "flips": 0,
       "collapsed": 0,
-      "maxStretch": 5.4563,
+      "maxStretch": 5.3438,
       "peak": [
         "PL247_50_Startle",
         12,
@@ -7052,16 +7157,5 @@
       "flaggedClipTickFlipsCollapsed": [],
       "bladePortraitContacts": []
     }
-  },
-  "validator": {
-    "validatorVersion": "2.0.0-dev.3.10",
-    "numErrors": 0,
-    "numWarnings": 0
-  },
-  "boards": [
-    "renders/comparison.webp",
-    "renders/comparison.png",
-    "renders/turntable.webp",
-    "renders/turntable.png"
-  ]
+  }
 }
