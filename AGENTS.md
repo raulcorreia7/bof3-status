@@ -62,8 +62,7 @@
 - Shift left with the narrowest local gates: `dprint check`, `npm run lint`, `npm test`,
   and `npm run check` before pushing; report caveats honestly and keep CI aligned with
   `make check`.
-- Group related edits into one consolidated pull request. Route visual, UI, and
-  adversarial QA through Astra.
+- Group related edits into one consolidated pull request. Use independent visual and adversarial QA.
 - Public privacy boundary: never commit or name game data, retail assets, local
   filesystem paths, home directories, retail disc paths, or private repositories and
   runner names.
