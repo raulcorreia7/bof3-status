@@ -5,7 +5,7 @@ SHELL := bash
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := help
 
-.PHONY: help setup build test format lint check clean distclean need-node
+.PHONY: help setup build test format format-check lint check clean distclean need-node
 
 help: ## List the targets (default).
 	@echo "bof3-status: the progress site (npm)"
@@ -30,6 +30,9 @@ test: node_modules/.package-lock.json ## Run the unit tests.
 
 format: node_modules/.package-lock.json ## Format with dprint; CHECK=1 only verifies.
 	npx --no-install dprint $(if $(filter 1,$(CHECK)),check,fmt)
+
+format-check: ## Check formatting with dprint.
+	$(MAKE) format CHECK=1
 
 lint: node_modules/.package-lock.json ## Type-check with tsc.
 	npm run lint
