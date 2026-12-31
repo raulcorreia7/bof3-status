@@ -19,6 +19,19 @@ make check
 
 Run `make help` to list all Makefile targets.
 
+## README preview image
+
+The README preview is `docs/assets/progress-preview.webp`, a 1280 px WebP render of the progress
+treemap built from the committed `data/report.json`. Regenerate it after the report or poster
+changes:
+
+```sh
+make build
+cwebp -q 85 -resize 1280 0 site/progress.png -o docs/assets/progress-preview.webp
+```
+
+The image contains only repository data; it never reads local files or a live session.
+
 ## Release cadence
 
 The `progress` release remains a rolling mutable data channel, not a versioned software release.
