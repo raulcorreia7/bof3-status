@@ -31,7 +31,8 @@
 - Prefer native tools (`rg`, `fd`, `ast-grep`, `dprint`, `tsc`, `npm`) and explicit CLI
   flags or Make variables over new environment variables when adding configuration.
 - Turn every escaped data, chart, or layout defect into a permanent `test/*.test.ts`
-  regression test.
+  regression test. Keep modules single-responsibility and data-driven from
+  `data/report.json` with privacy-safe output.
 - Keep prose present tense with sentence-case headings, one fact per home, and no
   changelog or last-updated sections.
 
@@ -47,9 +48,9 @@
 - In `bof3-previews`, run `make preview` for the local gallery and
   `make preview-pr PR=<N>` to inspect a pull request bundle. Link the live track and
   reproduction steps in the pull request.
-- Preview MP4s are 6-12 second full-arc clips: Before lead-in, During effect and impact,
-  then After with reaction and settle, `<= 8 MB`, `+faststart` H.264/AAC with real
-  `--audio-out` audio.
+- Preview MP4s are 6-12 second full-arc clips at `>= 1280x720`: Before lead-in, During
+  effect and impact, then After with reaction and settle, `<= 8 MB`, `+faststart`
+  H.264/AAC with real `--audio-out` audio.
 - Keep retail game data, local paths, and private repository or runner names out of
   previews, docs, and commits.
 
