@@ -22,20 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check preinstalled Node and persistent npm cache
-        id: local-node
-        if: runner.environment == 'self-hosted'
-        shell: bash
-        run: |
-          requested="$(< .node-version)"
-          installed="$(node -p 'process.versions.node' 2>/dev/null || true)"
-          if [[ -n "$requested" && ( "$installed" == "$requested" || "$installed" == "$requested".* ) ]] &&
-             [[ -n "${npm_config_cache:-}" && -d "$npm_config_cache" && -w "$npm_config_cache" ]] &&
-             command -v npm >/dev/null; then
-            echo 'ready=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.local-node.outputs.ready != 'true'
         with:
           node-version-file: .node-version
           cache: npm
@@ -58,7 +45,7 @@ jobs:
         run: |
           bad=$(grep -rhoE 'github\.com/raulcorreia7/[A-Za-z0-9._-]+' site data/report.json \
             | sed -E 's#^github\.com/raulcorreia7/##' | sort -u \
-            | grep -vE '^(bof3-decomp|bof3-classic|bof3-enhanced|bof3-tools|bof3-player|bof3-status|bof3-wiki|bof3-modpacks|bof3-mods)$' || true)
+            | grep -vE '^(bof3-decomp|bof3-classic|bof3-enhanced|bof3-downloads|bof3-tools|bof3-player|bof3-status|bof3-wiki|bof3-modpacks|bof3-mods|bof3-previews)$' || true)
           if [ -n "$bad" ]; then
             echo "::error::These repositories are not public yet; remove them from the site:"
             printf '%s\n' "$bad"

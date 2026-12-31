@@ -4,34 +4,54 @@ import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+type OutputChunk = [stream: "stdout" | "stderr", chunk: Buffer];
+
+interface BuildTask {
+  name: string;
+  command: string;
+  args: string[];
+}
+
+interface BuildResult {
+  name: string;
+  code: number;
+  signal: NodeJS.Signals | null;
+  output: OutputChunk[];
+}
+
 const root = fileURLToPath(new URL("..", import.meta.url));
 const siteDir = join(root, "site");
-const localBin = (name) => {
-  const file = join(root, "node_modules", ".bin", process.platform === "win32" ? `${name}.cmd` : name);
+const localBin = (name: string): string => {
+  const file = join(
+    root,
+    "node_modules",
+    ".bin",
+    process.platform === "win32" ? `${name}.cmd` : name,
+  );
   return existsSync(file) ? file : name;
 };
 
 rmSync(siteDir, { recursive: true, force: true });
 mkdirSync(siteDir, { recursive: true });
 
-const tasks = [
+const tasks: BuildTask[] = [
   { name: "vite", command: localBin("vite"), args: ["build", "--emptyOutDir", "false"] },
   { name: "snapshot", command: process.execPath, args: ["render/snapshot.ts", "site"] },
 ];
 
-const run = (task) =>
+const run = (task: BuildTask): Promise<BuildResult> =>
   new Promise((resolve) => {
-    const output = [];
+    const output: OutputChunk[] = [];
     let settled = false;
-    const finish = (code, signal = null) => {
+    const finish = (code: number, signal: NodeJS.Signals | null = null): void => {
       if (settled) return;
       settled = true;
       resolve({ name: task.name, code, signal, output });
     };
     const child = spawn(task.command, task.args, { cwd: root, env: process.env });
-    child.stdout.on("data", (chunk) => output.push(["stdout", chunk]));
-    child.stderr.on("data", (chunk) => output.push(["stderr", chunk]));
-    child.on("error", (error) => {
+    child.stdout.on("data", (chunk: Buffer) => output.push(["stdout", chunk]));
+    child.stderr.on("data", (chunk: Buffer) => output.push(["stderr", chunk]));
+    child.on("error", (error: Error) => {
       output.push(["stderr", Buffer.from(`${error.message}\n`)]);
       finish(1);
     });

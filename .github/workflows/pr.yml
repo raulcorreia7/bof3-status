@@ -47,21 +47,17 @@ jobs:
                   errors.append(f"Avoid {label} characters in PR title or body.")
 
           public_repos = {
-              "bof3-core",
-              "bof3-sdk",
-              "bof3-formats",
               "bof3-decomp",
               "bof3-classic",
               "bof3-enhanced",
               "bof3-downloads",
               "bof3-tools",
               "bof3-player",
-              "bof3-studio",
               "bof3-modpacks",
               "bof3-mods",
               "bof3-status",
               "bof3-wiki",
-              "openbof3",
+              "bof3-previews",
           }
           for repo in sorted(set(re.findall(r"github\.com/raulcorreia7/([A-Za-z0-9._-]+)", text))):
               if repo not in public_repos:

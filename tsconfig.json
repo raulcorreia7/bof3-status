@@ -26,5 +26,5 @@
     "isolatedModules": true,
     "skipLibCheck": true
   },
-  "include": ["src", "render", "test", "vite.config.ts"]
+  "include": ["src", "render", "test", "tools", "vite.config.ts"]
 }
