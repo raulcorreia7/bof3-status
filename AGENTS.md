@@ -1,30 +1,71 @@
 # Agent guide
 
-`bof3-status` is the progress site for the *Breath of Fire III* decompilation. Read
-[README.md](README.md) and [docs/site.md](docs/site.md).
+## Repo scope, ownership, and entry points
 
-## Rules
+- `bof3-status` is the progress site for the *Breath of Fire III* decompilation. It owns
+  decompilation metrics and charts only; visual previews and galleries belong in
+  [bof3-previews](https://github.com/raulcorreia7/bof3-previews), never here.
+- Read [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), and
+  [docs/site.md](docs/site.md) before changing data, charts, or layout.
+- `data/report.json` is generated from
+  [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp); never hand-edit it. Keep
+  committed snapshots and generated site assets consistent with the source report.
+- Entry points: `make setup`, `make dev`, `make build`, `make test`, `make lint`, and
+  `make check`. `make check` runs `dprint`, `tsc`, license checks, `npm run build`, and
+  the unit tests.
+- Stack: SolidJS, ECharts, Tailwind v4, `zod`, `@resvg/resvg-js`, `dprint`, and `npm`
+  scripts.
 
-- Keep `data/report.json` as `bof3-decomp` produces it; never hand-edit it or commit game data,
-  retail assets, local paths, or private repository references.
-- **One fact per home:** `bof3-status` owns decompilation metrics and charts only. All visual
-  previews belong in [bof3-previews](https://github.com/raulcorreia7/bof3-previews).
-- **Strict TypeScript only:** Author all web code and scripts in strict TypeScript (zero `.js`,
-  `.mjs`, or `.cjs` source files).
-- **Zero sprawl (Boy Scout rule):** Reuse `SolidJS`, `ECharts`, Tailwind v4, `zod`,
-  `@resvg/resvg-js`, `dprint`, `Makefile`, and `npm` scripts instead of custom chart/SVG code or
-  standalone wrappers. Delete dead wrappers, duplicate tests, and unused files when touching an
-  area.
-- **Shift-left verification:** Turn every escaped data, chart, or layout defect into a permanent
-  `test/*.test.ts` regression test. Run `dprint check`, `npm run lint`, `npm test`, and
-  `npm run check` before pushing, and report caveats honestly.
-- **Prose and commit hygiene:** Omit AI co-author trailers, em dashes, en dashes, and spaced double
-  hyphens; use sentence-case headings and present tense. Follow [CONTRIBUTING.md](CONTRIBUTING.md).
+## Engineering and craft rules
 
-## Workspace and branches
+- Fix root causes instead of adding workarounds, shims, or derived snapshots that are
+  not produced by the pipeline; leave zero debt, slop, or duplication in touched areas.
+- Design shallow interfaces over deep implementations. Keep functions and components
+  cohesive and small, target CCN `<= 15`, and never exceed 25.
+- Ablate aggressively: delete dead code, redundant scripts or wrappers, duplicate tests,
+  and low-value or tautological checks. Keep tests lean, deterministic, behavioral, and
+  tied to real gates.
+- Author all web code and scripts in strict TypeScript (zero `.js`, `.mjs`, or `.cjs`
+  source files) and reuse SolidJS, ECharts, Tailwind v4, `zod`, `@resvg/resvg-js`,
+  `dprint`, and `Makefile`/`npm` scripts instead of custom chart or SVG wrappers.
+- Prefer native tools (`rg`, `fd`, `ast-grep`, `dprint`, `tsc`, `npm`) and explicit CLI
+  flags or Make variables over new environment variables when adding configuration.
+- Turn every escaped data, chart, or layout defect into a permanent `test/*.test.ts`
+  regression test.
+- Keep prose present tense with sentence-case headings, one fact per home, and no
+  changelog or last-updated sections.
 
-- Work in a topic branch and worktree outside `/tmp` (never edit a shared `main` or `enhanced`
-  checkout, never put worktrees or build directories under `/tmp`, and set `core.fsmonitor=false`
-  per worktree).
-- Retail game fixes go to [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp) `main` by pull
-  request first, then sync through `enhanced` into the ports.
+## Previewing changes and PR previews
+
+- Chart, progress, or visual layout changes that need before/after proof use the shared
+  [bof3-previews](https://github.com/raulcorreia7/bof3-previews) workbench, never
+  `bof3-status`.
+- Add media under `public/previews/` and declare tracks in `public/previews/site.json`
+  and `public/previews/catalog.json` (`schema: 1`, `share.summary`, `share.og`, and
+  declarative `repro` steps). Preview changes are pure data with zero code edits to the
+  workbench.
+- In `bof3-previews`, run `make preview` for the local gallery and
+  `make preview-pr PR=<N>` to inspect a pull request bundle. Link the live track and
+  reproduction steps in the pull request.
+- Preview MP4s are 6-12 second full-arc clips: Before lead-in, During effect and impact,
+  then After with reaction and settle, `<= 8 MB`, `+faststart` H.264/AAC with real
+  `--audio-out` audio.
+- Keep retail game data, local paths, and private repository or runner names out of
+  previews, docs, and commits.
+
+## Worktrees, gates, privacy, and commits
+
+- Work in a topic branch and worktree outside `/tmp` (`git worktree add
+  ../bof3-status-<topic> -b <topic>`), set `core.fsmonitor=false`, and never edit shared
+  `main` or `enhanced` checkouts as a workspace.
+- Shift left with the narrowest local gates: `dprint check`, `npm run lint`, `npm test`,
+  and `npm run check` before pushing; report caveats honestly and keep CI aligned with
+  `make check`.
+- Group related edits into one consolidated pull request. Route visual, UI, and
+  adversarial QA through Astra.
+- Public privacy boundary: never commit or name game data, retail assets, local
+  filesystem paths, home directories, retail disc paths, or private repositories and
+  runner names.
+- Author commits naturally as the repository owner. Use no AI co-author trailers, no em
+  or en dashes, and no spaced double-hyphen separators. Never amend, force-push, or
+  rewrite history.
