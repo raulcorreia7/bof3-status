@@ -13,6 +13,8 @@ The live progress site for the *Breath of Fire III* PlayStation decompilation:
 Fan project, not affiliated with or endorsed by Capcom. *Breath of Fire* is Capcom's trademark. No
 game data is included.
 
+[![Breath of Fire III decompilation progress treemap](docs/assets/progress-preview.webp)](https://raulcorreia7.github.io/bof3-status/)
+
 ## Gamers and modders
 
 Open the [live site](https://raulcorreia7.github.io/bof3-status/) to see how much of the game is
