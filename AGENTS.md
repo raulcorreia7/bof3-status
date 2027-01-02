@@ -22,9 +22,14 @@
   not produced by the pipeline; leave zero debt, slop, or duplication in touched areas.
 - Design shallow interfaces over deep implementations. Keep functions and components
   cohesive and small, target CCN `<= 15`, and never exceed 25.
-- Ablate aggressively: delete dead code, redundant scripts or wrappers, duplicate tests,
-  and low-value or tautological checks. Keep tests lean, deterministic, behavioral, and
-  tied to real gates.
+- **Physics-limit engineering on hot paths:** compute hardware floors (memory bandwidth,
+  cycles per frame, core scaling, p99 latency) before optimizing; reject caches, timeouts,
+  limits, and caps as crutches until the underlying code is fast; keep only paired measured
+  wins.
+- Ablate aggressively: enforce `ripwire --quality-delta` 0 gating and `ripwire --dead-code` 0
+  without waivers, `ast-grep` structural invariants, and continuous deletion of dead code,
+  redundant scripts or wrappers, duplicate tests, and low-value or tautological checks. Keep
+  tests lean, deterministic, behavioral, and tied to real gates.
 - Author all web code and scripts in strict TypeScript (zero `.js`, `.mjs`, or `.cjs`
   source files) and reuse SolidJS, ECharts, Tailwind v4, `zod`, `@resvg/resvg-js`,
   `dprint`, and `Makefile`/`npm` scripts instead of custom chart or SVG wrappers.

@@ -45,7 +45,7 @@ jobs:
         run: |
           bad=$(grep -rhoE 'github\.com/raulcorreia7/[A-Za-z0-9._-]+' site data/report.json \
             | sed -E 's#^github\.com/raulcorreia7/##' | sort -u \
-            | grep -vE '^(bof3-decomp|bof3-classic|bof3-enhanced|bof3-downloads|bof3-tools|bof3-player|bof3-status|bof3-wiki|bof3-modpacks|bof3-mods|bof3-previews)$' || true)
+            | grep -vE '^(bof3-decomp|bof3-classic|bof3-enhanced|bof3-downloads|bof3-tools|bof3-player|bof3-status|bof3-wiki|bof3-modpacks|bof3-mods|bof3-previews|openbof3|bof3-studio)$' || true)
           if [ -n "$bad" ]; then
             echo "::error::These repositories are not public yet; remove them from the site:"
             printf '%s\n' "$bad"

@@ -46,6 +46,18 @@ jobs:
               if ch in text:
                   errors.append(f"Avoid {label} characters in PR title or body.")
 
+          prose = re.sub(r"`[^`\n]*`", "", re.sub(r"```.*?```|~~~.*?~~~", "", text, flags=re.DOTALL))
+          if " -- " in prose:
+              errors.append("Avoid spaced double hyphens (' -- ') in PR prose.")
+
+          attribution = re.compile(
+              r"co-authored-by:|\bgenerated with|claude\.ai/|chatgpt\.com/|\U0001F916",
+              re.IGNORECASE,
+          )
+          match = attribution.search(text)
+          if match:
+              errors.append(f"Remove tool/co-author attribution ({match.group(0)!r}).")
+
           public_repos = {
               "bof3-decomp",
               "bof3-classic",
@@ -58,6 +70,8 @@ jobs:
               "bof3-status",
               "bof3-wiki",
               "bof3-previews",
+              "openbof3",
+              "bof3-studio",
           }
           for repo in sorted(set(re.findall(r"github\.com/raulcorreia7/([A-Za-z0-9._-]+)", text))):
               if repo not in public_repos:

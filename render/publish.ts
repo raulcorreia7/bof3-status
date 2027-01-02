@@ -10,11 +10,11 @@ if (process.argv.includes("--help") || process.argv.includes("-h")) {
   process.exit(0);
 }
 const source = resolve(
-  process.argv[2] ?? fileURLToPath(new URL("../../decomp/build/report.json", import.meta.url)),
+  process.argv[2] ?? fileURLToPath(new URL("../../bof3-decomp/build/report.json", import.meta.url)),
 );
 if (!existsSync(source)) {
   console.error(
-    `No report at ${source}. Run "cmake --build build/cmake --target report" in decomp/, or pass the report file.`,
+    `No report at ${source}. Run "make report" in bof3-decomp, or pass the report file.`,
   );
   console.error(USAGE);
   process.exit(1);
